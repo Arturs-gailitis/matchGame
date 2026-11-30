@@ -24,14 +24,18 @@ public sealed class TableManager : MonoBehaviour
 
     private readonly Dictionary<Vector2Int, TableObject> objectsByCell = new Dictionary<Vector2Int, TableObject>();
     private readonly Dictionary<CarInteraction, Vector2Int> originalCellsByCar = new Dictionary<CarInteraction, Vector2Int>();
+    private readonly Dictionary<CarInteraction, GarageObstacle> garageOriginsByCar = new Dictionary<CarInteraction, GarageObstacle>();
+    private readonly Dictionary<CarInteraction, int> garageReleaseOrdersByCar = new Dictionary<CarInteraction, int>();
     private readonly Dictionary<CarInteraction, int> pipeLockCounts = new Dictionary<CarInteraction, int>();
     private readonly Dictionary<CarInteraction, int> activePipeKeyCounts = new Dictionary<CarInteraction, int>();
     private readonly HashSet<CarInteraction> pipeRevealLockedCars = new HashSet<CarInteraction>();
     private readonly List<PipeObstacle> pipeObstacles = new List<PipeObstacle>();
     private readonly HashSet<CarInteraction> powerUpLockedNeighbors = new HashSet<CarInteraction>();
+    private readonly Dictionary<CarInteraction, Vector2Int> pendingPowerUpRemovalCells = new Dictionary<CarInteraction, Vector2Int>();
     private bool levelCompletionRaised;
     private bool isCarRemovalInProgress;
     private int nextRuntimeCarId = 1;
+    private int nextGarageReleaseOrder = 1;
 
     public bool IsCarRemovalInProgress => isCarRemovalInProgress;
 
@@ -112,6 +116,15 @@ public sealed class TableManager : MonoBehaviour
 
         RefreshCarStates();
         CheckLevelCompleted();
+    }
+
+    public void RegisterGarageCar(CarInteraction car, GarageObstacle garage)
+    {
+        if (car != null && garage != null)
+        {
+            garageOriginsByCar[car] = garage;
+            garageReleaseOrdersByCar[car] = nextGarageReleaseOrder++;
+        }
     }
 
     private void HandleCarRemoval(CarInteraction carInteraction)
@@ -199,7 +212,7 @@ public sealed class TableManager : MonoBehaviour
 
         foreach (TableObject tableObject in objectsByCell.Values)
         {
-            if (tableObject is CarInteraction car && car.CarType == carType && !IsPipeLocked(car) && !IsActivePipeKey(car))
+            if (tableObject is CarInteraction car && car.CarType == carType && car.State != CarState.Matched && !IsPipeLocked(car) && !IsActivePipeKey(car))
             {
                 matchingCars.Add(car);
             }
@@ -229,8 +242,7 @@ public sealed class TableManager : MonoBehaviour
                 RememberBlockedAdjacentCars(cell);
             }
 
-            objectsByCell.Remove(cell);
-            originalCellsByCar.Remove(car);
+            pendingPowerUpRemovalCells[car] = cell;
             car.RemovalRequested -= HandleCarRemoval;
             car.SetState(CarState.Matched);
         }
@@ -254,25 +266,41 @@ public sealed class TableManager : MonoBehaviour
         }
 
         isCarRemovalInProgress = true;
+        HashSet<CarInteraction> carsToReturnToGarages = FindCarsToReturnToGarages(waitingCars);
+        var carsToAnimate = new List<CarInteraction>(waitingCars);
 
-        foreach (CarInteraction car in waitingCars)
+        foreach (CarInteraction car in carsToReturnToGarages)
+        {
+            if (car != null && !carsToAnimate.Contains(car))
+            {
+                carsToAnimate.Add(car);
+            }
+        }
+
+        foreach (CarInteraction car in carsToAnimate)
         {
             car.SetState(CarState.Blocked);
         }
 
-        await WaitingAreaMatchAnimation.PlayAsync(waitingCars);
+        await WaitingAreaMatchAnimation.PlayAsync(carsToAnimate);
 
         if (this == null)
         {
             return;
         }
 
+        ReturnCarsToGarages(carsToReturnToGarages);
+
+        var carsToRestore = new List<CarInteraction>();
+
         foreach (CarInteraction car in waitingCars)
         {
-            if (car == null)
+            if (car == null || carsToReturnToGarages.Contains(car))
             {
                 continue;
             }
+
+            carsToRestore.Add(car);
 
             Vector2Int originalCell = originalCellsByCar[car];
 
@@ -298,7 +326,7 @@ public sealed class TableManager : MonoBehaviour
         }
 
         waitingAreaManager.CompactAfterReset();
-        await WaitingAreaMatchAnimation.PlayReverseAsync(waitingCars, Vector3.one * tableObjectManager.CarScale);
+        await WaitingAreaMatchAnimation.PlayReverseAsync(carsToRestore, Vector3.one * tableObjectManager.CarScale);
 
         if (this == null)
         {
@@ -408,6 +436,22 @@ public sealed class TableManager : MonoBehaviour
 
     public void NotifyPowerUpRemovalCompleted()
     {
+        foreach (KeyValuePair<CarInteraction, Vector2Int> entry in pendingPowerUpRemovalCells)
+        {
+            CarInteraction car = entry.Key;
+            Vector2Int cell = entry.Value;
+
+            if (objectsByCell.TryGetValue(cell, out TableObject tableObject) && tableObject == car)
+            {
+                objectsByCell.Remove(cell);
+            }
+
+            originalCellsByCar.Remove(car);
+            garageOriginsByCar.Remove(car);
+            garageReleaseOrdersByCar.Remove(car);
+        }
+
+        pendingPowerUpRemovalCells.Clear();
         RefreshCarStates();
 
         foreach (CarInteraction car in powerUpLockedNeighbors)
@@ -613,13 +657,114 @@ public sealed class TableManager : MonoBehaviour
 
         objectsByCell.Clear();
         originalCellsByCar.Clear();
+        garageOriginsByCar.Clear();
+        garageReleaseOrdersByCar.Clear();
         pipeLockCounts.Clear();
         activePipeKeyCounts.Clear();
         pipeRevealLockedCars.Clear();
         powerUpLockedNeighbors.Clear();
+        pendingPowerUpRemovalCells.Clear();
         levelCompletionRaised = false;
         isCarRemovalInProgress = false;
         nextRuntimeCarId = 1;
+        nextGarageReleaseOrder = 1;
+    }
+
+    private HashSet<CarInteraction> FindCarsToReturnToGarages(IReadOnlyList<CarInteraction> waitingCars)
+    {
+        var waitingCarSet = new HashSet<CarInteraction>(waitingCars);
+        var earliestResetOrderByGarage = new Dictionary<GarageObstacle, int>();
+
+        foreach (CarInteraction car in waitingCars)
+        {
+            if (!TryGetGarageResetPoint(car, out GarageObstacle garage, out int releaseOrder))
+            {
+                continue;
+            }
+
+            if (!earliestResetOrderByGarage.TryGetValue(garage, out int earliestOrder) || releaseOrder < earliestOrder)
+            {
+                earliestResetOrderByGarage[garage] = releaseOrder;
+            }
+        }
+
+        var carsToReturn = new HashSet<CarInteraction>();
+
+        foreach (KeyValuePair<CarInteraction, GarageObstacle> entry in garageOriginsByCar)
+        {
+            CarInteraction car = entry.Key;
+            GarageObstacle garage = entry.Value;
+
+            if (car == null || garage == null || !earliestResetOrderByGarage.TryGetValue(garage, out int earliestResetOrder) || !garageReleaseOrdersByCar.TryGetValue(car, out int releaseOrder) || releaseOrder <= earliestResetOrder)
+            {
+                continue;
+            }
+
+            if (waitingCarSet.Contains(car) || TryGetCarCell(car, out _))
+            {
+                carsToReturn.Add(car);
+            }
+        }
+
+        return carsToReturn;
+    }
+
+    private bool TryGetGarageResetPoint(CarInteraction car, out GarageObstacle garage, out int releaseOrder)
+    {
+        garage = null;
+        releaseOrder = 0;
+
+        if (car == null)
+        {
+            return false;
+        }
+
+        if (garageOriginsByCar.TryGetValue(car, out garage) && garage != null && garageReleaseOrdersByCar.TryGetValue(car, out releaseOrder))
+        {
+            return true;
+        }
+
+        if (!originalCellsByCar.TryGetValue(car, out Vector2Int originalCell))
+        {
+            return false;
+        }
+
+        Vector2Int garageCell = originalCell + Vector2Int.up;
+
+        if (objectsByCell.TryGetValue(garageCell, out TableObject tableObject) && tableObject is GarageObstacle garageAbove)
+        {
+            garage = garageAbove;
+            releaseOrder = 0;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void ReturnCarsToGarages(HashSet<CarInteraction> carsToReturn)
+    {
+        var orderedCars = new List<CarInteraction>(carsToReturn);
+        orderedCars.Sort((first, second) => garageReleaseOrdersByCar[second].CompareTo(garageReleaseOrdersByCar[first]));
+
+        foreach (CarInteraction car in orderedCars)
+        {
+            if (car == null || !garageOriginsByCar.TryGetValue(car, out GarageObstacle garage) || garage == null)
+            {
+                continue;
+            }
+
+            if (TryGetCarCell(car, out Vector2Int cell))
+            {
+                objectsByCell.Remove(cell);
+            }
+
+            garage.ReturnCar(car.CarType);
+            originalCellsByCar.Remove(car);
+            garageOriginsByCar.Remove(car);
+            garageReleaseOrdersByCar.Remove(car);
+            car.RemovalRequested -= HandleCarRemoval;
+            Destroy(car.gameObject);
+        }
     }
 
 }

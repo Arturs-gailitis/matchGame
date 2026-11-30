@@ -23,6 +23,7 @@ public sealed class GarageObstacle : TableObject
     private Vector2Int cell;
     private bool isInitialized;
     private bool isReleasing;
+    private bool isDoorOpen = true;
 
     private void Awake()
     {
@@ -78,6 +79,7 @@ public sealed class GarageObstacle : TableObject
             return;
         }
 
+        tableManager.RegisterGarageCar(car, this);
         storedCarTypes.RemoveAt(0);
         RefreshRemainingCarsText();
         await GarageReleaseAnimation.PlayAsync(car, transform, table, cell, exitCell);
@@ -89,6 +91,7 @@ public sealed class GarageObstacle : TableObject
 
         if (!HasStoredCars)
         {
+            isDoorOpen = false;
             await GarageDoorAnimation.PlayCloseAsync(garageDoor);
         }
 
@@ -98,6 +101,18 @@ public sealed class GarageObstacle : TableObject
         }
 
         isReleasing = false;
+    }
+
+    public void ReturnCar(int carType)
+    {
+        storedCarTypes.Insert(0, carType);
+        RefreshRemainingCarsText();
+
+        if (!isDoorOpen)
+        {
+            isDoorOpen = true;
+            GarageDoorAnimation.PlayOpenAsync(garageDoor).Forget();
+        }
     }
 
     private void RefreshRemainingCarsText()
@@ -122,5 +137,6 @@ public sealed class GarageObstacle : TableObject
         scale.y = 0f;
         garageDoor.localScale = scale;
         garageDoor.gameObject.SetActive(true);
+        isDoorOpen = true;
     }
 }
