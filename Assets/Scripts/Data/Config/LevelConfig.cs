@@ -34,6 +34,16 @@ public sealed class LevelPipeData
 }
 
 /// <summary>
+/// A garage occupying one table cell and the car types stored inside it.
+/// </summary>
+[Serializable]
+public sealed class LevelGarageData
+{
+    public LevelPositionData position;
+    public int[] cars;
+}
+
+/// <summary>
 /// Level layout data loaded from a level JSON file.
 /// </summary>
 [Serializable]
@@ -43,5 +53,6 @@ public sealed class LevelData
     public int columns;
     public int rows;
     public LevelCarData[] cars;
+    public LevelGarageData[] garages;
     public LevelPipeData[] pipes;
 }

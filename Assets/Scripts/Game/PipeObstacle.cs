@@ -21,7 +21,7 @@ public sealed class PipeObstacle : TableObject
         SetObjectState(ObjectState.Pipe);
     }
 
-    public bool TryInitialize(TableManager owner, Table table, LevelPipeData pipeData, int pipeIndex)
+    public bool TryInitialize(TableManager owner, Table table, Sprite pipeKeySprite, LevelPipeData pipeData, int pipeIndex)
     {
         if (pipeData == null || pipeData.keyPosition == null || pipeData.blockedPositions == null || pipeData.blockedPositions.Length == 0)
         {
@@ -70,7 +70,7 @@ public sealed class PipeObstacle : TableObject
         isInitialized = true;
 
         pipeView = PipeObstacleView.Create(transform, table, blockedCells, pipeData.color);
-        keyView = PipeKeyView.Create(keyCar.transform, owner.PipeKeySprite, pipeData.color);
+        keyView = PipeKeyView.Create(keyCar.transform, pipeKeySprite, pipeData.color);
 
         keyCar.RemovalRequested += HandleKeySelected;
         tableManager.RegisterPipe(keyCar, blockedCars);

@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
-/// Builds and manages all objects occupying cells in the level table.
+/// Manages gameplay state for all objects occupying cells in the level table.
 /// </summary>
 public sealed class TableManager : MonoBehaviour
 {
@@ -19,13 +18,7 @@ public sealed class TableManager : MonoBehaviour
 
     [SerializeField] private Table table;
     [SerializeField] private WaitingAreaManager waitingAreaManager;
-    [SerializeField] private GameObject carPrefab;
-    [SerializeField] private GameObject wallPrefab;
-    [SerializeField] private Sprite pipeKeySprite;
-    [SerializeField] private TextAsset carSpriteConfig;
-    [SerializeField] private Sprite[] carSprites;
-    [SerializeField, Range(0.5f, 1f)] private float carScale = 0.8f;
-    [SerializeField, Range(0f, 0.2f)] private float wallConnectionOverlap = 0f;
+    [SerializeField] private TableObjectManager tableObjectManager;
 
     public event Action LevelCompleted;
 
@@ -38,9 +31,9 @@ public sealed class TableManager : MonoBehaviour
     private readonly HashSet<CarInteraction> powerUpLockedNeighbors = new HashSet<CarInteraction>();
     private bool levelCompletionRaised;
     private bool isCarRemovalInProgress;
+    private int nextRuntimeCarId = 1;
 
     public bool IsCarRemovalInProgress => isCarRemovalInProgress;
-    public Sprite PipeKeySprite => pipeKeySprite;
 
     public void SetLevel(int level)
     {
@@ -70,17 +63,10 @@ public sealed class TableManager : MonoBehaviour
     {
         ClearGrid();
 
-        if (table == null || waitingAreaManager == null || carPrefab == null || wallPrefab == null || pipeKeySprite == null || carSpriteConfig == null)
+        if (table == null || waitingAreaManager == null || tableObjectManager == null || !tableObjectManager.IsConfigured)
         {
             Debug.LogError("TableManager: something is missing.", this);
             return;
-        }
-
-        GridLayoutGroup layoutGroup = table.GetComponent<GridLayoutGroup>();
-
-        if (layoutGroup != null)
-        {
-            layoutGroup.enabled = false;
         }
 
         LevelData level = LevelJsonReader.Read(levelNumber);
@@ -90,165 +76,42 @@ public sealed class TableManager : MonoBehaviour
             return;
         }
 
-        Dictionary<int, CarSpriteConfig> configsByType = CreateConfigLookup();
-        Dictionary<string, Sprite> spritesByName = CreateSpriteLookup();
-
-        foreach (LevelCarData car in level.cars)
-        {
-            if (!table.IsValidCell(car.x, car.y))
-            {
-                Debug.LogError($"TableManager: car {car.id} has invalid cell ({car.x}, {car.y}).", this);
-                continue;
-            }
-
-            if (!configsByType.TryGetValue(car.type, out CarSpriteConfig config))
-            {
-                Debug.LogError($"TableManager: no CarSpriteConfig exists for car type {car.type}.", this);
-                continue;
-            }
-
-            Sprite sprite = FindSprite(config.spriteName, spritesByName);
-
-            if (sprite == null)
-            {
-                Debug.LogError($"TableManager: no sprite was assigned for '{config.spriteName}'.", this);
-                continue;
-            }
-
-            CreateCar(car, sprite);
-        }
-
-        CreatePipeObstacles(level.pipes);
-        CreateWallsForEmptyCells();
+        nextRuntimeCarId = tableObjectManager.CreateLevelObjects(level, this, objectsByCell, originalCellsByCar, pipeObstacles, HandleCarRemoval);
         RefreshCarStates();
     }
 
-    private void CreatePipeObstacles(IEnumerable<LevelPipeData> pipeDataEntries)
+    public bool IsCellFree(Vector2Int cell)
     {
-        int pipeIndex = 0;
-
-        foreach (LevelPipeData pipeData in pipeDataEntries)
-        {
-            pipeIndex++;
-            GameObject pipeObject = new GameObject($"Pipe_{pipeIndex}", typeof(RectTransform), typeof(PipeObstacle));
-            pipeObject.transform.SetParent(table.transform, false);
-            PipeObstacle pipeObstacle = pipeObject.GetComponent<PipeObstacle>();
-
-            if (pipeObstacle.TryInitialize(this, table, pipeData, pipeIndex))
-            {
-                pipeObstacles.Add(pipeObstacle);
-            }
-            else
-            {
-                Debug.LogError($"TableManager: pipe {pipeIndex} has invalid configuration and was skipped.", this);
-                Destroy(pipeObject);
-            }
-        }
+        return table != null && table.IsValidCell(cell.x, cell.y) && !objectsByCell.ContainsKey(cell);
     }
 
-    private void CreateWallsForEmptyCells()
+    public bool TryCreateGarageCar(int carType, Vector2Int targetCell, out CarInteraction car)
     {
-        for (int row = 0; row < table.Rows; row++)
+        car = null;
+
+        if (!IsCellFree(targetCell))
         {
-            for (int column = 0; column < table.Columns; column++)
-            {
-                Vector2Int cell = new Vector2Int(column, row);
-
-                if (objectsByCell.ContainsKey(cell))
-                {
-                    continue;
-                }
-
-                GameObject wallObject = Instantiate(wallPrefab, table.transform, false);
-                wallObject.name = $"Wall_{column}_{row}";
-                wallObject.transform.SetAsFirstSibling();
-                WallObstacle wallObstacle = wallObject.GetComponent<WallObstacle>();
-
-                wallObstacle.SetObjectState(ObjectState.Wall);
-                objectsByCell.Add(cell, wallObstacle);
-
-                RectTransform wallRect = wallObject.GetComponent<RectTransform>();
-
-                wallRect.anchorMin = new Vector2(0.5f, 0.5f);
-                wallRect.anchorMax = new Vector2(0.5f, 0.5f);
-                wallRect.pivot = new Vector2(0.5f, 0.5f);
-                wallRect.sizeDelta = table.CellSize;
-                wallRect.anchoredPosition = table.GetCellCenter(column, row);
-            }
+            return false;
         }
 
-        WallTextureContinuity.ApplyWallConnections(table, objectsByCell, wallConnectionOverlap);
-    }
-
-    private Dictionary<int, CarSpriteConfig> CreateConfigLookup()
-    {
-        var lookup = new Dictionary<int, CarSpriteConfig>();
-
-        foreach (CarSpriteConfig config in CarSpriteReader.Read(carSpriteConfig.text))
+        if (!tableObjectManager.TryCreateGarageCar(nextRuntimeCarId, carType, targetCell, objectsByCell, originalCellsByCar, HandleCarRemoval, out car))
         {
-            lookup[config.type] = config;
+            return false;
         }
 
-        return lookup;
+        nextRuntimeCarId++;
+        return true;
     }
 
-    private Dictionary<string, Sprite> CreateSpriteLookup()
+    public void CompleteGarageCarRelease(CarInteraction car)
     {
-        var lookup = new Dictionary<string, Sprite>();
-
-        foreach (Sprite sprite in carSprites)
+        if (car == null)
         {
-            lookup[sprite.name] = sprite;
+            return;
         }
 
-        return lookup;
-    }
-
-    private static Sprite FindSprite(string spriteName, Dictionary<string, Sprite> spritesByName)
-    {
-        Sprite sprite = null;
-
-        foreach (KeyValuePair<string, Sprite> entry in spritesByName)
-        {
-            if (entry.Key.StartsWith(spriteName + "_"))
-            {
-                sprite = entry.Value;
-            }
-        }
-
-        return sprite;
-    }
-
-    private void CreateCar(LevelCarData car, Sprite sprite)
-    {
-        UnityEngine.Object instantiatedObject = Instantiate(carPrefab, table.transform, false);
-        GameObject carObject = instantiatedObject as GameObject;
-
-        carObject.name = $"Car_{car.id}";
-        RectTransform carRect = carObject.GetComponent<RectTransform>();
-        Image image = carObject.GetComponentInChildren<Image>(true);
-        CarInteraction carInteraction = carObject.GetComponent<CarInteraction>();
-        carInteraction.SetCarType(car.type);
-
-        Vector2Int cell = new Vector2Int(car.x, car.y);
-
-        objectsByCell.Add(cell, carInteraction);
-        originalCellsByCar.Add(carInteraction, cell);
-        carInteraction.SetObjectState(ObjectState.Car);
-        carInteraction.RemovalRequested += HandleCarRemoval;
-
-        carRect.anchorMin = new Vector2(0.5f, 0.5f);
-        carRect.anchorMax = new Vector2(0.5f, 0.5f);
-        carRect.pivot = new Vector2(0.5f, 0.5f);
-        carRect.sizeDelta = table.CellSize;
-        
-        // The JSON coordinate contract is x = column and y = row.
-        carRect.anchoredPosition = table.GetCellCenter(column: car.x, row: car.y);
-        carRect.localScale = Vector3.one * carScale;
-
-        image.sprite = sprite;
-        image.preserveAspect = false;
-        image.raycastTarget = true;
+        RefreshCarStates();
+        CheckLevelCompleted();
     }
 
     private void HandleCarRemoval(CarInteraction carInteraction)
@@ -316,7 +179,7 @@ public sealed class TableManager : MonoBehaviour
     {
         foreach (TableObject tableObject in objectsByCell.Values)
         {
-            if (tableObject != null && tableObject.ObjectState == ObjectState.Car)
+            if (tableObject != null && (tableObject.ObjectState == ObjectState.Car || (tableObject is GarageObstacle garage && garage.HasStoredCars)))
             {
                 return true;
             }
@@ -415,7 +278,7 @@ public sealed class TableManager : MonoBehaviour
 
             if (objectsByCell.ContainsKey(originalCell))
             {
-                car.GetComponent<RectTransform>().localScale = Vector3.one * carScale;
+                car.GetComponent<RectTransform>().localScale = Vector3.one * tableObjectManager.CarScale;
                 car.SetState(CarState.Waiting);
                 continue;
             }
@@ -435,7 +298,7 @@ public sealed class TableManager : MonoBehaviour
         }
 
         waitingAreaManager.CompactAfterReset();
-        await WaitingAreaMatchAnimation.PlayReverseAsync(waitingCars, Vector3.one * carScale);
+        await WaitingAreaMatchAnimation.PlayReverseAsync(waitingCars, Vector3.one * tableObjectManager.CarScale);
 
         if (this == null)
         {
@@ -532,7 +395,7 @@ public sealed class TableManager : MonoBehaviour
             carRect.SetAsLastSibling();
         }
 
-        await WaitingAreaMatchAnimation.PlayReverseAsync(cars, Vector3.one * carScale);
+        await WaitingAreaMatchAnimation.PlayReverseAsync(cars, Vector3.one * tableObjectManager.CarScale);
 
         if (this == null)
         {
@@ -565,7 +428,7 @@ public sealed class TableManager : MonoBehaviour
         {
             Vector2Int adjacentCell = cell + direction;
 
-            if (!table.IsValidCell(adjacentCell.x, adjacentCell.y) || !objectsByCell.TryGetValue(adjacentCell, out TableObject adjacentObject) || adjacentObject == null || (adjacentObject.ObjectState != ObjectState.Car && adjacentObject.ObjectState != ObjectState.Wall))
+            if (!table.IsValidCell(adjacentCell.x, adjacentCell.y) || !objectsByCell.TryGetValue(adjacentCell, out TableObject adjacentObject) || adjacentObject == null || (adjacentObject.ObjectState != ObjectState.Car && adjacentObject.ObjectState != ObjectState.Wall && adjacentObject.ObjectState != ObjectState.Garage))
             {
                 return false;
             }
@@ -698,8 +561,7 @@ public sealed class TableManager : MonoBehaviour
             return false;
         }
 
-        return tableObject.ObjectState == ObjectState.Wall ||
-               (tableObject.ObjectState == ObjectState.Car && tableObject != movingCar);
+        return tableObject.ObjectState == ObjectState.Wall || tableObject.ObjectState == ObjectState.Garage || (tableObject.ObjectState == ObjectState.Car && tableObject != movingCar);
     }
 
     private bool TryGetCarCell(CarInteraction carInteraction, out Vector2Int cell)
@@ -757,6 +619,7 @@ public sealed class TableManager : MonoBehaviour
         powerUpLockedNeighbors.Clear();
         levelCompletionRaised = false;
         isCarRemovalInProgress = false;
+        nextRuntimeCarId = 1;
     }
 
 }

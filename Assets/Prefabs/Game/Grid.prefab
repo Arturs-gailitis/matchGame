@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1001}
   - component: {fileID: 3000}
+  - component: {fileID: 3001}
   - component: {fileID: 4005}
   m_Layer: 5
   m_Name: Grid
@@ -53,10 +54,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   table: {fileID: 2002}
   waitingAreaManager: {fileID: 4005}
+  tableObjectManager: {fileID: 3001}
+--- !u!114 &3001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b28ef3a7d9c14b8eac45f67123d890ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  table: {fileID: 2002}
   carPrefab: {fileID: 1000, guid: 2891af36d17b4ea4b1d286c3bfb3f2e9, type: 3}
   wallPrefab: {fileID: 1000, guid: 5e3a9c7f1b2d46e8a0f4c6d9b7e15382, type: 3}
+  garagePrefab: {fileID: 1000, guid: 8c6b420d59e64c05be629d266d431fc7, type: 3}
   pipeKeySprite: {fileID: 21300000, guid: 86d066299ddf48e8a53cc5bf49c28a6f, type: 3}
-  levelNumber: 1
   carSpriteConfig: {fileID: 4900000, guid: 65dad06a4583a0f4dad2f66fabb354e7, type: 3}
   carSprites:
   - {fileID: -5502864151804925994, guid: 62c63cca6f3e60a41b245635973c31ea, type: 3}
@@ -65,6 +80,21 @@ MonoBehaviour:
   - {fileID: 8047951111329202948, guid: 298eebb6ce816684aae7a6fd07366c94, type: 3}
   carScale: 0.8
   wallConnectionOverlap: 0.02
+--- !u!114 &4005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b2f4e1c8d6a49b3a0e5c7f912d4b8e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  waitingArea: {fileID: 4001}
+  regularSlotCount: 7
+  carScale: 0.8
 --- !u!1 &2000
 GameObject:
   m_ObjectHideFlags: 0
@@ -178,13 +208,13 @@ RectTransform:
   - {fileID: 2261}
   - {fileID: 2260}
   - {fileID: 2263}
-  - {fileID: 2270}
-  - {fileID: 2271}
-  - {fileID: 2272}
+  - {fileID: 2283}
+  - {fileID: 2282}
+  - {fileID: 2285}
+  - {fileID: 2284}
+  - {fileID: 2287}
+  - {fileID: 2286}
   - {fileID: 2273}
-  - {fileID: 2274}
-  - {fileID: 2275}
-  - {fileID: 2276}
   m_Father: {fileID: 1001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.175}
@@ -250,21 +280,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   columns: 7
   rows: 2
---- !u!114 &4005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b2f4e1c8d6a49b3a0e5c7f912d4b8e6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  waitingArea: {fileID: 4001}
-  regularSlotCount: 7
-  carScale: 0.8
 --- !u!1001 &7000
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -515,6 +530,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExtraStorageSlot_1
       objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5003, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -524,7 +555,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
---- !u!224 &2270 stripped
+--- !u!224 &2283 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
   m_PrefabInstance: {fileID: 7010}
@@ -541,6 +572,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExtraStorageSlot_2
       objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5003, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -550,7 +597,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
---- !u!224 &2271 stripped
+--- !u!224 &2282 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
   m_PrefabInstance: {fileID: 7011}
@@ -567,6 +614,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExtraStorageSlot_3
       objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5003, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -576,7 +639,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
---- !u!224 &2272 stripped
+--- !u!224 &2285 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
   m_PrefabInstance: {fileID: 7012}
@@ -593,6 +656,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExtraStorageSlot_4
       objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5003, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -602,7 +681,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
---- !u!224 &2273 stripped
+--- !u!224 &2284 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
   m_PrefabInstance: {fileID: 7013}
@@ -619,6 +698,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExtraStorageSlot_5
       objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5003, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -628,7 +723,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
---- !u!224 &2274 stripped
+--- !u!224 &2287 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
   m_PrefabInstance: {fileID: 7014}
@@ -645,6 +740,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExtraStorageSlot_6
       objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5003, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -654,7 +765,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
---- !u!224 &2275 stripped
+--- !u!224 &2286 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
   m_PrefabInstance: {fileID: 7015}
@@ -671,6 +782,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: ExtraStorageSlot_7
       objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5003, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -680,7 +807,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
---- !u!224 &2276 stripped
+--- !u!224 &2273 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5001, guid: 4d8c9f2b7a5e4c6d91f3b8a2e6c0d417, type: 3}
   m_PrefabInstance: {fileID: 7016}

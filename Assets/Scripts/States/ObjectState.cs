@@ -4,7 +4,8 @@ public enum ObjectState
 {
     Car,
     Wall,
-    Pipe
+    Pipe,
+    Garage
 }
 
 /// <summary>
