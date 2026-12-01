@@ -7,229 +7,267 @@
       "id": 1,
       "x": 0,
       "y": 0,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 2,
       "x": 1,
       "y": 0,
-      "type": 2
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 3,
       "x": 3,
       "y": 0,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 4,
       "x": 4,
       "y": 0,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 5,
       "x": 6,
       "y": 0,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 6,
       "x": 0,
       "y": 1,
-      "type": 3
+      "type": 3,
+      "mystery": true
     },
     {
       "id": 7,
       "x": 1,
       "y": 1,
-      "type": 1
+      "type": 1,
+      "mystery": true
     },
     {
       "id": 8,
       "x": 3,
       "y": 1,
-      "type": 3
+      "type": 3,
+      "mystery": true
     },
     {
       "id": 9,
       "x": 4,
       "y": 1,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 10,
       "x": 6,
       "y": 1,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 11,
       "x": 3,
       "y": 2,
-      "type": 2
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 12,
       "x": 4,
       "y": 2,
-      "type": 3
+      "type": 3,
+      "mystery": false
     },
     {
       "id": 13,
       "x": 6,
       "y": 2,
-      "type": 2
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 14,
       "x": 1,
       "y": 3,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 15,
       "x": 2,
       "y": 3,
-      "type": 2
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 16,
       "x": 3,
       "y": 3,
-      "type": 1
+      "type": 1,
+      "mystery": true
     },
     {
       "id": 17,
       "x": 6,
       "y": 3,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 18,
       "x": 0,
       "y": 4,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 19,
       "x": 1,
       "y": 4,
-      "type": 3
+      "type": 3,
+      "mystery": true
     },
     {
       "id": 20,
       "x": 2,
       "y": 4,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 21,
       "x": 3,
       "y": 4,
-      "type": 2
+      "type": 2,
+      "mystery": true
     },
     {
       "id": 22,
       "x": 4,
       "y": 4,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 23,
       "x": 5,
       "y": 4,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 24,
       "x": 6,
       "y": 4,
-      "type": 2
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 25,
       "x": 0,
       "y": 5,
-      "type": 3
+      "type": 3,
+      "mystery": false
     },
     {
       "id": 26,
       "x": 2,
       "y": 5,
-      "type": 3
+      "type": 3,
+      "mystery": false
     },
     {
       "id": 27,
       "x": 3,
       "y": 5,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 28,
       "x": 4,
       "y": 5,
-      "type": 3
+      "type": 3,
+      "mystery": false
     },
     {
       "id": 29,
       "x": 5,
       "y": 5,
-      "type": 2
+      "type": 2,
+      "mystery": true
     },
     {
       "id": 30,
       "x": 6,
       "y": 5,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 31,
       "x": 0,
       "y": 6,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 32,
       "x": 2,
       "y": 6,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 33,
       "x": 4,
       "y": 6,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 35,
       "x": 6,
       "y": 6,
-      "type": 4
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 36,
       "x": 0,
       "y": 7,
-      "type": 2
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 37,
       "x": 4,
       "y": 7,
-      "type": 2
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 38,
       "x": 5,
       "y": 7,
-      "type": 1
+      "type": 1,
+      "mystery": false
     },
     {
       "id": 39,
       "x": 6,
       "y": 7,
-      "type": 3
+      "type": 3,
+      "mystery": true
     }
   ],
   "garages": [

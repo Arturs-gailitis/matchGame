@@ -8,10 +8,11 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class CarInteraction : TableObject
 {
-
     [SerializeField] private CarState state = CarState.Blocked;
     [SerializeField] private int carType = -1;
     [SerializeField] private Button button;
+
+    private MysteryObstacle mysteryObstacle;
 
     public CarState State => state;
     public int CarType => carType;
@@ -22,6 +23,12 @@ public sealed class CarInteraction : TableObject
     private void Awake()
     {
         button.onClick.AddListener(HandleClick);
+        mysteryObstacle = GetComponent<MysteryObstacle>();
+
+        if (mysteryObstacle != null)
+        {
+            mysteryObstacle.Initialize(GetComponentInChildren<Image>(true), state);
+        }
     }
 
     private void OnDestroy()
@@ -31,12 +38,31 @@ public sealed class CarInteraction : TableObject
 
     public void SetState(CarState newState)
     {
+        SetState(newState, true);
+    }
+
+    public void SetState(CarState newState, bool animateMysteryTransition)
+    {
         state = newState;
+
+        // Blocked shows the silhouette, every other state shows the real sprite.
+        mysteryObstacle?.SetCarState(state, animateMysteryTransition);
     }
 
     public void SetCarType(int type)
     {
         carType = type;
+    }
+
+    public void SetMystery(bool enabled)
+    {
+        if (enabled && mysteryObstacle == null)
+        {
+            mysteryObstacle = gameObject.AddComponent<MysteryObstacle>();
+            mysteryObstacle.Initialize(GetComponentInChildren<Image>(true), state);
+        }
+
+        mysteryObstacle?.SetMysteryEnabled(enabled, state);
     }
 
     private void HandleClick()

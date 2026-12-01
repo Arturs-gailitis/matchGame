@@ -10,6 +10,7 @@ public sealed class LevelCarData
     public int x;
     public int y;
     public int type;
+    public bool mystery;
 }
 
 /// <summary>

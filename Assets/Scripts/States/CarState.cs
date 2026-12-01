@@ -4,5 +4,6 @@ public enum CarState
     Removable,
     Waiting,
     Matched,
-    ExtraStorage
+    ExtraStorage,
+    Moving
 }

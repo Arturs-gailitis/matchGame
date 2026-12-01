@@ -206,6 +206,7 @@ public sealed class TableObjectManager : MonoBehaviour
         image.sprite = sprite;
         image.preserveAspect = false;
         image.raycastTarget = true;
+        car.SetMystery(carData.mystery);
         return car;
     }
 

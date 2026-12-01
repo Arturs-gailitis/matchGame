@@ -361,7 +361,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
     {
         isStorageMoveInProgress = true;
         int storageSlotIndex = car.transform.parent.GetSiblingIndex();
-        car.SetState(CarState.Blocked);
+        car.SetState(CarState.Moving);
         await WaitingAreaMatchAnimation.PlayAsync(new[] {car});
 
         if (this == null || car == null || slot == null)

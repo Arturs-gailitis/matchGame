@@ -141,7 +141,7 @@ public sealed class TableManager : MonoBehaviour
         }
 
         isCarRemovalInProgress = true;
-        carInteraction.SetState(CarState.Blocked);
+        carInteraction.SetState(CarState.Moving);
         RemoveCarAfterAnimation(carInteraction, occupiedCell, path).Forget();
     }
 
@@ -279,7 +279,7 @@ public sealed class TableManager : MonoBehaviour
 
         foreach (CarInteraction car in carsToAnimate)
         {
-            car.SetState(CarState.Blocked);
+            car.SetState(CarState.Moving);
         }
 
         await WaitingAreaMatchAnimation.PlayAsync(carsToAnimate);
@@ -292,6 +292,7 @@ public sealed class TableManager : MonoBehaviour
         ReturnCarsToGarages(carsToReturnToGarages);
 
         var carsToRestore = new List<CarInteraction>();
+        var carsRestoredToTable = new HashSet<CarInteraction>();
 
         foreach (CarInteraction car in waitingCars)
         {
@@ -321,11 +322,13 @@ public sealed class TableManager : MonoBehaviour
             carRect.SetAsLastSibling();
 
             objectsByCell.Add(originalCell, car);
+            carsRestoredToTable.Add(car);
             car.RemovalRequested -= HandleCarRemoval;
             car.RemovalRequested += HandleCarRemoval;
         }
 
         waitingAreaManager.CompactAfterReset();
+        RefreshCarStates(carsRestoredToTable);
         await WaitingAreaMatchAnimation.PlayReverseAsync(carsToRestore, Vector3.one * tableObjectManager.CarScale);
 
         if (this == null)
@@ -494,7 +497,7 @@ public sealed class TableManager : MonoBehaviour
         }
     }
 
-    private void RefreshCarStates()
+    private void RefreshCarStates(HashSet<CarInteraction> carsWithoutMysteryAnimation = null)
     {
         foreach (KeyValuePair<Vector2Int, TableObject> entry in objectsByCell)
         {
@@ -504,8 +507,9 @@ public sealed class TableManager : MonoBehaviour
             }
 
             CarState state = !IsPipeLocked(carInteraction) && TryGetRemovalPath(entry.Key, carInteraction, out _) ? CarState.Removable : CarState.Blocked;
+            bool animateMysteryTransition = carsWithoutMysteryAnimation == null || !carsWithoutMysteryAnimation.Contains(carInteraction);
 
-            carInteraction.SetState(state);
+            carInteraction.SetState(state, animateMysteryTransition);
         }
     }
 
