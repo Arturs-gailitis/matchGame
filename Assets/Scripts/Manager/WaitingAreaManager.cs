@@ -17,6 +17,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
     private bool restartRequestPending;
     private bool isStorageMoveInProgress;
+    private bool isRegularMoveInProgress;
 
     public bool IsEmpty => waitingArea != null && waitingArea.GetComponentInChildren<CarInteraction>(true) == null;
     private int RegularSlotCount => waitingArea == null ? 0 : Mathf.Min(regularSlotCount, waitingArea.childCount);
@@ -24,7 +25,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
     {
         get
         {
-            if (waitingArea == null || isStorageMoveInProgress)
+            if (waitingArea == null || isStorageMoveInProgress || isRegularMoveInProgress)
             {
                 return false;
             }
@@ -39,6 +40,16 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
             return false;
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (waitingArea == null || isStorageMoveInProgress || isRegularMoveInProgress)
+        {
+            return;
+        }
+
+        CompactWaitingCarsToLeft().Forget();
     }
 
     public List<CarInteraction> GetWaitingCars()
@@ -77,7 +88,6 @@ public sealed class WaitingAreaManager : MonoBehaviour
             return;
         }
 
-        var remainingCars = new List<CarInteraction>();
         var removedCars = new HashSet<CarInteraction>(carsToRemove);
 
         for (int index = 0; index < RegularSlotCount; index++)
@@ -93,18 +103,10 @@ public sealed class WaitingAreaManager : MonoBehaviour
             {
                 Destroy(car.gameObject);
             }
-            else if (car.State == CarState.Waiting)
-            {
-                remainingCars.Add(car);
-            }
         }
 
         await UniTask.Yield();
-
-        for (int index = 0; index < remainingCars.Count; index++)
-        {
-            MoveCarToSlot(remainingCars[index], waitingArea.GetChild(index));
-        }
+        await CompactWaitingCarsToLeft();
 
         if (IsEmpty)
         {
@@ -136,7 +138,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
     public async UniTask<bool> TryMoveCar(CarInteraction carInteraction)
     {
-        if (carInteraction == null || isStorageMoveInProgress)
+        if (carInteraction == null || isStorageMoveInProgress || isRegularMoveInProgress)
         {
             return false;
         }
@@ -152,26 +154,124 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
             RectTransform carRect = carInteraction.GetComponent<RectTransform>();
             RectTransform slotRect = slot as RectTransform;
-            await WaitingSlotMoveAnimation.PlayAsync(carRect, slotRect);
+            isRegularMoveInProgress = true;
 
-            if (this == null || carInteraction == null || slot == null)
+            try
             {
-                return false;
+                await WaitingSlotMoveAnimation.PlayAsync(carRect, slotRect);
+
+                if (this == null || carInteraction == null || slot == null)
+                {
+                    return false;
+                }
+
+                MoveCarToSlot(carInteraction, slot);
+                bool hasMatch = MatchWaitingCars();
+
+                if (!hasMatch && AreAllSlotsFilled() && !restartRequestPending)
+                {
+                    restartRequestPending = true;
+                    RaiseLevelLostNextFrame().Forget();
+                }
+
+                return true;
             }
-
-            MoveCarToSlot(carInteraction, slot);
-            bool hasMatch = MatchWaitingCars();
-
-            if (!hasMatch && AreAllSlotsFilled() && !restartRequestPending)
+            finally
             {
-                restartRequestPending = true;
-                RaiseLevelLostNextFrame().Forget();
+                if (this != null)
+                {
+                    isRegularMoveInProgress = false;
+                }
             }
-
-            return true;
         }
 
         return false;
+    }
+
+    private async UniTask CompactWaitingCarsToLeft()
+    {
+        if (waitingArea == null || isStorageMoveInProgress || isRegularMoveInProgress)
+        {
+            return;
+        }
+
+        int firstEmptySlotIndex = -1;
+        List<CarInteraction> carsToMove = null;
+        List<Transform> targetSlots = null;
+
+        for (int index = 0; index < RegularSlotCount; index++)
+        {
+            Transform slot = waitingArea.GetChild(index);
+            CarInteraction car = slot.GetComponentInChildren<CarInteraction>(true);
+
+            if (car == null)
+            {
+                if (firstEmptySlotIndex < 0)
+                {
+                    firstEmptySlotIndex = index;
+                }
+
+                continue;
+            }
+
+            if (firstEmptySlotIndex < 0 || car.State != CarState.Waiting)
+            {
+                continue;
+            }
+
+            carsToMove ??= new List<CarInteraction>();
+            targetSlots ??= new List<Transform>();
+            carsToMove.Add(car);
+            targetSlots.Add(waitingArea.GetChild(firstEmptySlotIndex));
+            firstEmptySlotIndex++;
+
+            while (firstEmptySlotIndex < index && waitingArea.GetChild(firstEmptySlotIndex).GetComponentInChildren<CarInteraction>(true) != null)
+            {
+                firstEmptySlotIndex++;
+            }
+        }
+
+        if (carsToMove == null)
+        {
+            return;
+        }
+
+        isRegularMoveInProgress = true;
+
+        try
+        {
+            var animations = new List<UniTask>(carsToMove.Count);
+
+            for (int index = 0; index < carsToMove.Count; index++)
+            {
+                animations.Add(WaitingSlotMoveAnimation.PlayCompactionAsync(carsToMove[index].GetComponent<RectTransform>(), targetSlots[index] as RectTransform));
+            }
+
+            await UniTask.WhenAll(animations);
+
+            if (this == null)
+            {
+                return;
+            }
+
+            for (int index = 0; index < carsToMove.Count; index++)
+            {
+                CarInteraction car = carsToMove[index];
+                Transform targetSlot = targetSlots[index];
+
+                if (car != null && targetSlot != null)
+                {
+                    MoveCarToSlot(car, targetSlot);
+                }
+            }
+        }
+        finally
+        {
+            if (this != null)
+            {
+                isRegularMoveInProgress = false;
+            }
+        }
     }
 
     private void MoveCarToSlot(CarInteraction carInteraction, Transform slot)
@@ -192,7 +292,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
     public bool CanMoveWaitingCarsToExtraStorage()
     {
-        if (waitingArea == null || isStorageMoveInProgress)
+        if (waitingArea == null || isStorageMoveInProgress || isRegularMoveInProgress)
         {
             return false;
         }
@@ -244,7 +344,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
     private void HandleExtraStorageCarSelected(CarInteraction car)
     {
-        if (isStorageMoveInProgress || car == null || car.State != CarState.ExtraStorage)
+        if (isStorageMoveInProgress || isRegularMoveInProgress || car == null || car.State != CarState.ExtraStorage)
         {
             return;
         }
@@ -462,8 +562,6 @@ public sealed class WaitingAreaManager : MonoBehaviour
             return;
         }
 
-        var waitingCars = new List<CarInteraction>();
-
         for (int index = 0; index < RegularSlotCount; index++)
         {
             CarInteraction car = waitingArea.GetChild(index).GetComponentInChildren<CarInteraction>(true);
@@ -477,18 +575,10 @@ public sealed class WaitingAreaManager : MonoBehaviour
             {
                 Destroy(car.gameObject);
             }
-            else if (car.State == CarState.Waiting)
-            {
-                waitingCars.Add(car);
-            }
         }
 
         await UniTask.Yield();
-
-        for (int index = 0; index < waitingCars.Count; index++)
-        {
-            MoveCarToSlot(waitingCars[index], waitingArea.GetChild(index));
-        }
+        await CompactWaitingCarsToLeft();
 
         if (IsEmpty)
         {

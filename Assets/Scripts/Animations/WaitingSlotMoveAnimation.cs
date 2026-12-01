@@ -12,6 +12,9 @@ public static class WaitingSlotMoveAnimation
     private const float CarHeightsPerSecond = 12f;
     private const float LeadInDistanceInCarHeights = 1.05f;
     private const float ArcHeightInCarHeights = 0.35f;
+    private const float CompactMinimumDuration = 0.15f;
+    private const float CompactMaximumDuration = 0.3f;
+    private const float CompactCarHeightsPerSecond = 10f;
 
     public static async UniTask PlayAsync(RectTransform carRect, RectTransform slotRect)
     {
@@ -56,6 +59,30 @@ public static class WaitingSlotMoveAnimation
 
         var completionSource = new UniTaskCompletionSource();
         _ = sequence.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy).OnComplete(() => completionSource.TrySetResult()).OnKill(() => completionSource.TrySetResult());
+
+        await completionSource.Task;
+    }
+
+    public static async UniTask PlayCompactionAsync(RectTransform carRect, RectTransform slotRect)
+    {
+        if (carRect == null || slotRect == null)
+        {
+            return;
+        }
+
+        Vector3 targetPosition = slotRect.TransformPoint(slotRect.rect.center);
+        float carHeight = Mathf.Max(1f, carRect.rect.height * carRect.lossyScale.y);
+        float distance = Vector3.Distance(carRect.position, targetPosition);
+        float duration = Mathf.Clamp(distance / (carHeight * CompactCarHeightsPerSecond), CompactMinimumDuration, CompactMaximumDuration);
+
+        carRect.SetParent(slotRect, true);
+        carRect.SetAsLastSibling();
+
+        Tweener moveTween = carRect.DOMove(targetPosition, duration).SetEase(Ease.InOutSine);
+        var completionSource = new UniTaskCompletionSource();
+        _ = moveTween.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy)
+            .OnComplete(() => completionSource.TrySetResult())
+            .OnKill(() => completionSource.TrySetResult());
 
         await completionSource.Task;
     }
