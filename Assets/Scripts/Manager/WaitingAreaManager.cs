@@ -138,7 +138,17 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
     public async UniTask<bool> TryMoveCar(CarInteraction carInteraction)
     {
-        if (carInteraction == null || isStorageMoveInProgress || isRegularMoveInProgress)
+        if (carInteraction == null || isStorageMoveInProgress)
+        {
+            return false;
+        }
+
+        while (this != null && carInteraction != null && isRegularMoveInProgress)
+        {
+            await UniTask.Yield();
+        }
+
+        if (this == null || carInteraction == null || waitingArea == null || isStorageMoveInProgress)
         {
             return false;
         }
