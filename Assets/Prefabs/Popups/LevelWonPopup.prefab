@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1003}
   - component: {fileID: 1004}
   - component: {fileID: 1005}
+  - component: {fileID: 1006}
   m_Layer: 5
   m_Name: LevelWonPopup
   m_TagString: Untagged
@@ -112,6 +113,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PopupOpenSound
   sound: {fileID: 8300000, guid: 0f7fea1ee588ff044b2400374668239c, type: 3}
   volume: 0.688
+--- !u!114 &1006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d845a13d61647e8af2388d56fdc8f19, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LevelWonConfettiAnimation
 --- !u!1 &1500
 GameObject:
   m_ObjectHideFlags: 0
