@@ -179,9 +179,9 @@ TextureImporter:
       name: car-blue_2
       rect:
         serializedVersion: 2
-        x: 189
+        x: 0
         y: 24
-        width: 1099
+        width: 1315
         height: 1076
       alignment: 0
       pivot: {x: 0, y: 0}
