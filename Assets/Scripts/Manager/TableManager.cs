@@ -21,6 +21,7 @@ public sealed class TableManager : MonoBehaviour
     [SerializeField] private TableObjectManager tableObjectManager;
 
     public event Action LevelCompleted;
+    public event Action<Vector2Int, CarInteraction> CarRemovedFromCell;
 
     private readonly Dictionary<Vector2Int, TableObject> objectsByCell = new Dictionary<Vector2Int, TableObject>();
     private readonly Dictionary<CarInteraction, Vector2Int> originalCellsByCar = new Dictionary<CarInteraction, Vector2Int>();
@@ -30,6 +31,7 @@ public sealed class TableManager : MonoBehaviour
     private readonly Dictionary<CarInteraction, int> activePipeKeyCounts = new Dictionary<CarInteraction, int>();
     private readonly HashSet<CarInteraction> pipeRevealLockedCars = new HashSet<CarInteraction>();
     private readonly List<PipeObstacle> pipeObstacles = new List<PipeObstacle>();
+    private readonly List<ElevatorObstacle> elevatorObstacles = new List<ElevatorObstacle>();
     private readonly HashSet<CarInteraction> powerUpLockedNeighbors = new HashSet<CarInteraction>();
     private readonly Dictionary<CarInteraction, Vector2Int> pendingPowerUpRemovalCells = new Dictionary<CarInteraction, Vector2Int>();
     private bool levelCompletionRaised;
@@ -38,6 +40,7 @@ public sealed class TableManager : MonoBehaviour
     private int nextGarageReleaseOrder = 1;
 
     public bool IsCarRemovalInProgress => isCarRemovalInProgress;
+    public float CarScale => tableObjectManager != null ? tableObjectManager.CarScale : 1f;
 
     public void SetLevel(int level)
     {
@@ -80,7 +83,7 @@ public sealed class TableManager : MonoBehaviour
             return;
         }
 
-        nextRuntimeCarId = tableObjectManager.CreateLevelObjects(level, this, objectsByCell, originalCellsByCar, pipeObstacles, HandleCarRemoval);
+        nextRuntimeCarId = tableObjectManager.CreateLevelObjects(level, this, objectsByCell, originalCellsByCar, pipeObstacles, elevatorObstacles, HandleCarRemoval);
         RefreshCarStates();
     }
 
@@ -105,6 +108,36 @@ public sealed class TableManager : MonoBehaviour
 
         nextRuntimeCarId++;
         return true;
+    }
+
+    public bool TryCreateElevatorCar(int carType, Vector2Int targetCell, out CarInteraction car)
+    {
+        car = null;
+
+        if (!IsCellFree(targetCell))
+        {
+            return false;
+        }
+
+        if (!tableObjectManager.TryCreateElevatorCar(nextRuntimeCarId, carType, targetCell, objectsByCell, originalCellsByCar, HandleCarRemoval, out car))
+        {
+            return false;
+        }
+
+        nextRuntimeCarId++;
+        return true;
+    }
+
+    public void BeginElevatorTransition()
+    {
+        isCarRemovalInProgress = true;
+    }
+
+    public void CompleteElevatorTransition()
+    {
+        isCarRemovalInProgress = false;
+        RefreshCarStates();
+        CheckLevelCompleted();
     }
 
     public void CompleteGarageCarRelease(CarInteraction car)
@@ -172,6 +205,7 @@ public sealed class TableManager : MonoBehaviour
         objectsByCell.Remove(occupiedCell);
         carInteraction.RemovalRequested -= HandleCarRemoval;
         isCarRemovalInProgress = false;
+        CarRemovedFromCell?.Invoke(occupiedCell, carInteraction);
         RefreshCarStates();
 
         CheckLevelCompleted();
@@ -190,6 +224,14 @@ public sealed class TableManager : MonoBehaviour
 
     private bool HasRemainingCarObjects()
     {
+        foreach (ElevatorObstacle elevator in elevatorObstacles)
+        {
+            if (elevator != null && elevator.HasPendingCars)
+            {
+                return true;
+            }
+        }
+
         foreach (TableObject tableObject in objectsByCell.Values)
         {
             if (tableObject != null && (tableObject.ObjectState == ObjectState.Car || (tableObject is GarageObstacle garage && garage.HasStoredCars)))
@@ -447,6 +489,7 @@ public sealed class TableManager : MonoBehaviour
             if (objectsByCell.TryGetValue(cell, out TableObject tableObject) && tableObject == car)
             {
                 objectsByCell.Remove(cell);
+                CarRemovedFromCell?.Invoke(cell, car);
             }
 
             originalCellsByCar.Remove(car);
@@ -643,6 +686,19 @@ public sealed class TableManager : MonoBehaviour
         }
 
         pipeObstacles.Clear();
+
+        foreach (ElevatorObstacle elevatorObstacle in elevatorObstacles)
+        {
+            if (elevatorObstacle == null)
+            {
+                continue;
+            }
+
+            elevatorObstacle.Dispose();
+            Destroy(elevatorObstacle.gameObject);
+        }
+
+        elevatorObstacles.Clear();
 
         foreach (TableObject tableObject in objectsByCell.Values)
         {

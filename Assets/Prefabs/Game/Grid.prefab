@@ -72,6 +72,7 @@ MonoBehaviour:
   wallPrefab: {fileID: 1000, guid: 5e3a9c7f1b2d46e8a0f4c6d9b7e15382, type: 3}
   garagePrefab: {fileID: 1000, guid: 8c6b420d59e64c05be629d266d431fc7, type: 3}
   pipeKeySprite: {fileID: 21300000, guid: 86d066299ddf48e8a53cc5bf49c28a6f, type: 3}
+  elevatorDoorSprite: {fileID: 21300000, guid: f3c1a8b7d2e94f50a6b1c3d4e5f60718, type: 3}
   carSpriteConfig: {fileID: 4900000, guid: 65dad06a4583a0f4dad2f66fabb354e7, type: 3}
   carSprites:
   - {fileID: -5502864151804925994, guid: 62c63cca6f3e60a41b245635973c31ea, type: 3}

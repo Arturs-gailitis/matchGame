@@ -45,6 +45,17 @@ public sealed class LevelGarageData
 }
 
 /// <summary>
+/// A connected group of cells that receives replacement cars after its
+/// original cars have all been removed.
+/// </summary>
+[Serializable]
+public sealed class LevelElevatorData
+{
+    public LevelPositionData[] positions;
+    public int[] cars;
+}
+
+/// <summary>
 /// Level layout data loaded from a level JSON file.
 /// </summary>
 [Serializable]
@@ -56,4 +67,5 @@ public sealed class LevelData
     public LevelCarData[] cars;
     public LevelGarageData[] garages;
     public LevelPipeData[] pipes;
+    public LevelElevatorData[] elevators;
 }

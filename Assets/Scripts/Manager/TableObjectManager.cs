@@ -15,15 +15,16 @@ public sealed class TableObjectManager : MonoBehaviour
     [SerializeField] private GameObject wallPrefab;
     [SerializeField] private GameObject garagePrefab;
     [SerializeField] private Sprite pipeKeySprite;
+    [SerializeField] private Sprite elevatorDoorSprite;
     [SerializeField] private TextAsset carSpriteConfig;
     [SerializeField] private Sprite[] carSprites;
     [SerializeField, Range(0.5f, 1f)] private float carScale = 0.8f;
     [SerializeField, Range(0f, 0.2f)] private float wallConnectionOverlap;
 
     public float CarScale => carScale;
-    public bool IsConfigured => table != null && carPrefab != null && wallPrefab != null && garagePrefab != null && pipeKeySprite != null && carSpriteConfig != null;
+    public bool IsConfigured => table != null && carPrefab != null && wallPrefab != null && garagePrefab != null && pipeKeySprite != null && elevatorDoorSprite != null && carSpriteConfig != null;
 
-    public int CreateLevelObjects(LevelData level, TableManager tableManager, Dictionary<Vector2Int, TableObject> objectsByCell, Dictionary<CarInteraction, Vector2Int> originalCellsByCar, List<PipeObstacle> pipeObstacles, Action<CarInteraction> removalHandler)
+    public int CreateLevelObjects(LevelData level, TableManager tableManager, Dictionary<Vector2Int, TableObject> objectsByCell, Dictionary<CarInteraction, Vector2Int> originalCellsByCar, List<PipeObstacle> pipeObstacles, List<ElevatorObstacle> elevatorObstacles, Action<CarInteraction> removalHandler)
     {
         GridLayoutGroup layoutGroup = table.GetComponent<GridLayoutGroup>();
 
@@ -56,11 +57,22 @@ public sealed class TableObjectManager : MonoBehaviour
 
         CreateGarageObstacles(level.garages, tableManager, objectsByCell);
         CreatePipeObstacles(level.pipes, tableManager, pipeObstacles);
+        CreateElevatorObstacles(level.elevators, tableManager, elevatorObstacles);
         CreateWallsForEmptyCells(objectsByCell);
         return nextRuntimeCarId;
     }
 
     public bool TryCreateGarageCar(int carId, int carType, Vector2Int targetCell, Dictionary<Vector2Int, TableObject> objectsByCell, Dictionary<CarInteraction, Vector2Int> originalCellsByCar, Action<CarInteraction> removalHandler, out CarInteraction car)
+    {
+        return TryCreateRuntimeCar("GarageCar", carId, carType, targetCell, objectsByCell, originalCellsByCar, removalHandler, out car);
+    }
+
+    public bool TryCreateElevatorCar(int carId, int carType, Vector2Int targetCell, Dictionary<Vector2Int, TableObject> objectsByCell, Dictionary<CarInteraction, Vector2Int> originalCellsByCar, Action<CarInteraction> removalHandler, out CarInteraction car)
+    {
+        return TryCreateRuntimeCar("ElevatorCar", carId, carType, targetCell, objectsByCell, originalCellsByCar, removalHandler, out car);
+    }
+
+    private bool TryCreateRuntimeCar(string namePrefix, int carId, int carType, Vector2Int targetCell, Dictionary<Vector2Int, TableObject> objectsByCell, Dictionary<CarInteraction, Vector2Int> originalCellsByCar, Action<CarInteraction> removalHandler, out CarInteraction car)
     {
         car = null;
 
@@ -83,7 +95,7 @@ public sealed class TableObjectManager : MonoBehaviour
         };
 
         car = CreateAndRegisterCar(carData, sprite, objectsByCell, originalCellsByCar, removalHandler);
-        car.gameObject.name = $"GarageCar_{carId}";
+        car.gameObject.name = $"{namePrefix}_{carId}";
         car.SetState(CarState.Blocked);
         return true;
     }
@@ -155,6 +167,29 @@ public sealed class TableObjectManager : MonoBehaviour
             {
                 Debug.LogError($"TableObjectManager: pipe {pipeIndex} has invalid configuration and was skipped.", this);
                 Destroy(pipeObject);
+            }
+        }
+    }
+
+    private void CreateElevatorObstacles(IEnumerable<LevelElevatorData> elevatorDataEntries, TableManager tableManager, List<ElevatorObstacle> elevatorObstacles)
+    {
+        int elevatorIndex = 0;
+
+        foreach (LevelElevatorData elevatorData in elevatorDataEntries)
+        {
+            elevatorIndex++;
+            GameObject elevatorObject = new GameObject($"Elevator_{elevatorIndex}", typeof(RectTransform), typeof(ElevatorObstacle));
+            elevatorObject.transform.SetParent(table.transform, false);
+            ElevatorObstacle elevatorObstacle = elevatorObject.GetComponent<ElevatorObstacle>();
+
+            if (elevatorObstacle.TryInitialize(tableManager, table, elevatorDoorSprite, elevatorData, elevatorIndex))
+            {
+                elevatorObstacles.Add(elevatorObstacle);
+            }
+            else
+            {
+                Debug.LogError($"TableObjectManager: elevator {elevatorIndex} has invalid configuration and was skipped.", this);
+                Destroy(elevatorObject);
             }
         }
     }
