@@ -169,27 +169,27 @@
       "x": 0,
       "y": 5,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 25,
       "x": 4,
       "y": 5,
-      "type": 3,
+      "type": 4,
       "mystery": false
     },
     {
       "id": 26,
       "x": 5,
       "y": 5,
-      "type": 2,
+      "type": 4,
       "mystery": false
     },
     {
       "id": 27,
       "x": 6,
       "y": 5,
-      "type": 1,
+      "type": 4,
       "mystery": false
     },
     {
@@ -396,9 +396,32 @@
         }
       ],
       "keyPosition": {
-        "x": 2,
-        "y": 7
+        "x": 0,
+        "y": 5
       }
+    }
+  ],
+  "elevators": [
+    {
+      "positions": [
+        { 
+          "x": 4, 
+          "y": 5 
+        },
+        { 
+          "x": 5, 
+          "y": 5 
+        },
+        { 
+          "x": 6, 
+          "y": 5 
+        }
+      ],
+      "cars": [
+        1, 
+        2, 
+        3
+      ]
     }
   ]
 }
