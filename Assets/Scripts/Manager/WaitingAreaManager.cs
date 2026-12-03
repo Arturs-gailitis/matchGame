@@ -136,6 +136,45 @@ public sealed class WaitingAreaManager : MonoBehaviour
         }
     }
 
+    public HashSet<CarInteraction> MoveCarsToExtraStorageAfterReset(IReadOnlyList<CarInteraction> cars)
+    {
+        var movedCars = new HashSet<CarInteraction>();
+
+        if (waitingArea == null || cars == null || cars.Count == 0)
+        {
+            return movedCars;
+        }
+
+        int extraSlotIndex = RegularSlotCount;
+
+        foreach (CarInteraction car in cars)
+        {
+            if (car == null)
+            {
+                continue;
+            }
+
+            while (extraSlotIndex < waitingArea.childCount && waitingArea.GetChild(extraSlotIndex).GetComponentInChildren<CarInteraction>(true) != null)
+            {
+                extraSlotIndex++;
+            }
+
+            if (extraSlotIndex >= waitingArea.childCount)
+            {
+                break;
+            }
+
+            MoveCarToSlot(car, waitingArea.GetChild(extraSlotIndex++));
+            car.SetState(CarState.ExtraStorage);
+            car.ExtraStorageSelectionRequested -= HandleExtraStorageCarSelected;
+            car.ExtraStorageSelectionRequested += HandleExtraStorageCarSelected;
+            movedCars.Add(car);
+        }
+
+        restartRequestPending = false;
+        return movedCars;
+    }
+
     public async UniTask<bool> TryMoveCar(CarInteraction carInteraction)
     {
         if (carInteraction == null || isStorageMoveInProgress)

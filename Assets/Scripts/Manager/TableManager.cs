@@ -32,6 +32,7 @@ public sealed class TableManager : MonoBehaviour
     private readonly HashSet<CarInteraction> pipeRevealLockedCars = new HashSet<CarInteraction>();
     private readonly List<PipeObstacle> pipeObstacles = new List<PipeObstacle>();
     private readonly List<ElevatorObstacle> elevatorObstacles = new List<ElevatorObstacle>();
+    private readonly HashSet<CarInteraction> elevatorReplacementCars = new HashSet<CarInteraction>();
     private readonly HashSet<CarInteraction> powerUpLockedNeighbors = new HashSet<CarInteraction>();
     private readonly Dictionary<CarInteraction, Vector2Int> pendingPowerUpRemovalCells = new Dictionary<CarInteraction, Vector2Int>();
     private bool levelCompletionRaised;
@@ -124,6 +125,7 @@ public sealed class TableManager : MonoBehaviour
             return false;
         }
 
+        elevatorReplacementCars.Add(car);
         nextRuntimeCarId++;
         return true;
     }
@@ -335,6 +337,7 @@ public sealed class TableManager : MonoBehaviour
 
         var carsToRestore = new List<CarInteraction>();
         var carsRestoredToTable = new HashSet<CarInteraction>();
+        var carsBlockedByElevatorReplacements = new List<CarInteraction>();
 
         foreach (CarInteraction car in waitingCars)
         {
@@ -350,7 +353,16 @@ public sealed class TableManager : MonoBehaviour
             if (objectsByCell.ContainsKey(originalCell))
             {
                 car.GetComponent<RectTransform>().localScale = Vector3.one * tableObjectManager.CarScale;
-                car.SetState(CarState.Waiting);
+
+                if (IsCellOccupiedByElevatorReplacement(originalCell))
+                {
+                    carsBlockedByElevatorReplacements.Add(car);
+                }
+                else
+                {
+                    car.SetState(CarState.Waiting);
+                }
+
                 continue;
             }
 
@@ -367,6 +379,16 @@ public sealed class TableManager : MonoBehaviour
             carsRestoredToTable.Add(car);
             car.RemovalRequested -= HandleCarRemoval;
             car.RemovalRequested += HandleCarRemoval;
+        }
+
+        HashSet<CarInteraction> carsMovedToExtraStorage = waitingAreaManager.MoveCarsToExtraStorageAfterReset(carsBlockedByElevatorReplacements);
+
+        foreach (CarInteraction car in carsBlockedByElevatorReplacements)
+        {
+            if (car != null && !carsMovedToExtraStorage.Contains(car))
+            {
+                car.SetState(CarState.Waiting);
+            }
         }
 
         waitingAreaManager.CompactAfterReset();
@@ -495,6 +517,7 @@ public sealed class TableManager : MonoBehaviour
             originalCellsByCar.Remove(car);
             garageOriginsByCar.Remove(car);
             garageReleaseOrdersByCar.Remove(car);
+            elevatorReplacementCars.Remove(car);
         }
 
         pendingPowerUpRemovalCells.Clear();
@@ -699,6 +722,7 @@ public sealed class TableManager : MonoBehaviour
         }
 
         elevatorObstacles.Clear();
+        elevatorReplacementCars.Clear();
 
         foreach (TableObject tableObject in objectsByCell.Values)
         {
@@ -728,6 +752,11 @@ public sealed class TableManager : MonoBehaviour
         isCarRemovalInProgress = false;
         nextRuntimeCarId = 1;
         nextGarageReleaseOrder = 1;
+    }
+
+    private bool IsCellOccupiedByElevatorReplacement(Vector2Int cell)
+    {
+        return objectsByCell.TryGetValue(cell, out TableObject tableObject) && tableObject is CarInteraction car && elevatorReplacementCars.Contains(car);
     }
 
     private HashSet<CarInteraction> FindCarsToReturnToGarages(IReadOnlyList<CarInteraction> waitingCars)
