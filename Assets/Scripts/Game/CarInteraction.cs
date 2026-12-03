@@ -11,11 +11,13 @@ public sealed class CarInteraction : TableObject
     [SerializeField] private CarState state = CarState.Blocked;
     [SerializeField] private int carType = -1;
     [SerializeField] private Button button;
+    [SerializeField] private RectTransform visualTransform;
 
     private MysteryObstacle mysteryObstacle;
 
     public CarState State => state;
     public int CarType => carType;
+    public RectTransform VisualTransform => visualTransform;
     public event Action<CarInteraction> RemovalRequested;
     public event Action<CarInteraction> WaitingSelectionRequested;
     public event Action<CarInteraction> ExtraStorageSelectionRequested;

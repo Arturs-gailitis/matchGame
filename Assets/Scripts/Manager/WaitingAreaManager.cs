@@ -175,7 +175,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
         return movedCars;
     }
 
-    public async UniTask<bool> TryMoveCar(CarInteraction carInteraction)
+    public async UniTask<bool> TryMoveCar(CarInteraction carInteraction, RectTransform tableRect)
     {
         if (carInteraction == null || isStorageMoveInProgress)
         {
@@ -207,7 +207,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
             try
             {
-                await WaitingSlotMoveAnimation.PlayAsync(carRect, slotRect);
+                await WaitingSlotMoveAnimation.PlayAsync(carRect, carInteraction.VisualTransform, slotRect, tableRect);
 
                 if (this == null || carInteraction == null || slot == null)
                 {

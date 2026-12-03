@@ -3,15 +3,14 @@ using DG.Tweening;
 using UnityEngine;
 
 /// <summary>
-/// Moves a car from the table to its reserved waiting slot along a short curved route.
+/// Moves a car from the table to its reserved waiting slot along the gap between them.
 /// </summary>
 public static class WaitingSlotMoveAnimation
 {
-    private const float MinimumDuration = 0.2f;
-    private const float MaximumDuration = 0.45f;
+    private const float MinimumSegmentDuration = 0.07f;
     private const float CarHeightsPerSecond = 12f;
-    private const float LeadInDistanceInCarHeights = 1.05f;
-    private const float ArcHeightInCarHeights = 0.35f;
+    private const float TurnPauseDuration = 0.1f;
+    private const float TurnDuration = 0.12f;
     private const float CompactMinimumDuration = 0.15f;
     private const float CompactMaximumDuration = 0.3f;
     private const float CompactCarHeightsPerSecond = 10f;
@@ -25,42 +24,110 @@ public static class WaitingSlotMoveAnimation
 
         Vector3 startPosition = carRect.position;
         Vector3 targetPosition = slotRect.TransformPoint(slotRect.rect.center);
-        Vector3 forwardDirection = carRect.parent != null ? -carRect.parent.up : Vector3.down;
         float carHeight = Mathf.Max(1f, carRect.rect.height * carRect.lossyScale.y);
-        float distance = Vector3.Distance(startPosition, targetPosition);
-        float duration = Mathf.Clamp(distance / (carHeight * CarHeightsPerSecond), MinimumDuration, MaximumDuration);
-
-        float leadInDistance = carHeight * LeadInDistanceInCarHeights;
-        float leadInDuration = leadInDistance / (carHeight * CarHeightsPerSecond);
-        Vector3 leadInPosition = startPosition + forwardDirection.normalized * leadInDistance;
-        Vector3 movement = targetPosition - leadInPosition;
-        Vector3 perpendicular = new Vector3(-movement.y, movement.x, 0f).normalized;
-        float arcHeight = Mathf.Min(distance * 0.15f, carHeight * ArcHeightInCarHeights);
-        Vector3 controlPoint = (leadInPosition + targetPosition) * 0.5f + perpendicular * arcHeight;
 
         carRect.SetParent(slotRect, true);
         carRect.SetAsLastSibling();
 
-        float progress = 0f;
-        Tweener curveTween = DOTween.To(
-                () => progress,
-                value =>
-                {
-                    progress = value;
-                    carRect.position = GetQuadraticBezierPoint(leadInPosition, controlPoint, targetPosition, value);
-                },
-                1f,
-                duration)
-            .SetEase(Ease.OutSine);
-
         Sequence sequence = DOTween.Sequence();
-        _ = sequence.Append(carRect.DOMove(leadInPosition, leadInDuration).SetEase(Ease.Linear));
-        _ = sequence.Append(curveTween);
+        AppendStraightMove(sequence, carRect, startPosition, targetPosition, carHeight);
 
         var completionSource = new UniTaskCompletionSource();
         _ = sequence.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy).OnComplete(() => completionSource.TrySetResult()).OnKill(() => completionSource.TrySetResult());
 
         await completionSource.Task;
+    }
+
+    public static async UniTask PlayAsync(RectTransform carRect, RectTransform visualRect, RectTransform slotRect, RectTransform tableRect)
+    {
+        if (carRect == null || visualRect == null || slotRect == null || tableRect == null)
+        {
+            return;
+        }
+
+        Vector3 startPosition = carRect.position;
+        Vector3 targetPosition = slotRect.TransformPoint(slotRect.rect.center);
+        
+        RectTransform waitingAreaRect = slotRect.parent as RectTransform;
+        
+        if (waitingAreaRect == null)
+        {
+            return;
+        }
+
+        float tableBottom = tableRect.TransformPoint(new Vector3(tableRect.rect.center.x, tableRect.rect.yMin)).y;
+        float waitingTop = waitingAreaRect.TransformPoint(new Vector3(waitingAreaRect.rect.center.x, waitingAreaRect.rect.yMax)).y;
+        float middleY = (tableBottom + waitingTop) * 0.5f;
+
+        Vector3 entryPosition = new Vector3(startPosition.x, middleY, startPosition.z);
+        Vector3 alignmentPosition = new Vector3(targetPosition.x, middleY, startPosition.z);
+       
+        float carHeight = Mathf.Max(1f, carRect.rect.height * carRect.lossyScale.y);
+
+        Canvas canvas = carRect.GetComponentInParent<Canvas>();
+
+        if (canvas == null)
+        {
+            return;
+        }
+
+        Transform visualParent = visualRect.parent;
+
+        float visualWidth = visualRect.rect.width * Mathf.Abs(visualRect.lossyScale.x);
+        float visualHeight = visualRect.rect.height * Mathf.Abs(visualRect.lossyScale.y);
+        
+        RectTransform canvasRect = canvas.rootCanvas.transform as RectTransform;
+
+        if (canvasRect == null)
+        {
+            return;
+        }
+
+        carRect.SetParent(tableRect.parent, true);
+        carRect.SetAsLastSibling();
+
+        visualRect.SetParent(canvasRect, true);
+        visualRect.SetAsLastSibling();
+
+        visualRect.anchorMin = new Vector2(0.5f, 0.5f);
+        visualRect.anchorMax = new Vector2(0.5f, 0.5f);
+        visualRect.pivot = new Vector2(0.5f, 0.5f);
+
+        visualRect.sizeDelta = new Vector2(visualWidth / Mathf.Abs(canvasRect.lossyScale.x), visualHeight / Mathf.Abs(canvasRect.lossyScale.y));
+        
+        visualRect.localScale = Vector3.one;
+        visualRect.position = startPosition;
+
+        Sequence sequence = DOTween.Sequence();
+        float facingAngle = visualRect.eulerAngles.z;
+
+        AppendDirectedMove(sequence, carRect, visualRect, startPosition, entryPosition, carHeight, ref facingAngle);
+        AppendDirectedMove(sequence, carRect, visualRect, entryPosition, alignmentPosition, carHeight, ref facingAngle);
+        AppendDirectedMove(sequence, carRect, visualRect, alignmentPosition, targetPosition, carHeight, ref facingAngle);
+
+        var completionSource = new UniTaskCompletionSource();
+        _ = sequence.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy).OnComplete(() => completionSource.TrySetResult()).OnKill(() => completionSource.TrySetResult());
+
+        try
+        {
+            await completionSource.Task;
+        }
+        finally
+        {
+            if (visualRect != null && visualParent != null)
+            {
+                visualRect.SetParent(visualParent, false);
+
+                visualRect.anchorMin = Vector2.zero;
+                visualRect.anchorMax = Vector2.one;
+
+                visualRect.anchoredPosition = Vector2.zero;
+                visualRect.sizeDelta = Vector2.zero;
+                
+                visualRect.localScale = Vector3.one;
+                visualRect.localRotation = Quaternion.identity;
+            }
+        }
     }
 
     public static async UniTask PlayCompactionAsync(RectTransform carRect, RectTransform slotRect)
@@ -80,6 +147,7 @@ public static class WaitingSlotMoveAnimation
 
         Tweener moveTween = carRect.DOMove(targetPosition, duration).SetEase(Ease.InOutSine);
         var completionSource = new UniTaskCompletionSource();
+        
         _ = moveTween.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy)
             .OnComplete(() => completionSource.TrySetResult())
             .OnKill(() => completionSource.TrySetResult());
@@ -87,9 +155,40 @@ public static class WaitingSlotMoveAnimation
         await completionSource.Task;
     }
 
-    private static Vector3 GetQuadraticBezierPoint(Vector3 start, Vector3 control, Vector3 end, float progress)
+    private static float AppendStraightMove(Sequence sequence, RectTransform carRect, Vector3 start, Vector3 target, float carHeight)
     {
-        float remaining = 1f - progress;
-        return remaining * remaining * start + 2f * remaining * progress * control + progress * progress * end;
+        float distance = Vector3.Distance(start, target);
+        
+        if (distance < 0.01f)
+        {
+            return 0f;
+        }
+
+        float duration = Mathf.Max(MinimumSegmentDuration, distance / (carHeight * CarHeightsPerSecond));
+        _ = sequence.Append(carRect.DOMove(target, duration).SetEase(Ease.Linear));
+        return duration;
+    }
+
+    private static void AppendDirectedMove(Sequence sequence, RectTransform carRect, RectTransform visualRect, Vector3 start, Vector3 target, float carHeight, ref float facingAngle)
+    {
+        if (Vector3.Distance(start, target) < 0.01f)
+        {
+            return;
+        }
+
+        Vector3 direction = target - start;
+
+        float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg + 90f;
+
+        if (Mathf.Abs(Mathf.DeltaAngle(facingAngle, targetAngle)) > 0.1f)
+        {
+            _ = sequence.AppendInterval(TurnPauseDuration);
+            _ = sequence.Append(visualRect.DORotate(new Vector3(0f, 0f, targetAngle), TurnDuration).SetEase(Ease.OutSine));
+        }
+
+        float duration = AppendStraightMove(sequence, carRect, start, target, carHeight);
+        _ = sequence.Join(visualRect.DOMove(target, duration).SetEase(Ease.Linear));
+        
+        facingAngle = targetAngle;
     }
 }
