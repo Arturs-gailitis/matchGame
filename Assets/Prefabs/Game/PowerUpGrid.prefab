@@ -79,10 +79,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpGridManager
   powerUpPrefab: {fileID: 1005, guid: 3a6f1c8e5d2b4790b4e7a9c1f0d63825, type: 3}
   powerUpTypes: 00000000010000000200000003000000
-  matchesIcon: {fileID: 21300000, guid: e5b71c3a9d2f4680a4c6f1b8d3e92547, type: 3}
-  resetIcon: {fileID: 21300000, guid: 91c3e5a7b9d24f6081a3c5e7b9d10246, type: 3}
-  reshuffleIcon: {fileID: 21300000, guid: 4d05dca4b2c44946b8596c768eae3cf1, type: 3}
-  extraStorageIcon: {fileID: 21300000, guid: a39d87c42e8f4b19a5c3d12f6e7084ba, type: 3}
+  matchesIcon: {fileID: 21300000, guid: e743baf67c04445991aa1135a641579f, type: 3}
+  resetIcon: {fileID: 21300000, guid: 9cc4705bf56840f98c58f573f6c75449, type: 3}
+  reshuffleIcon: {fileID: 21300000, guid: c67bc06dc0624207a57ef19c04ad21dc, type: 3}
+  extraStorageIcon: {fileID: 21300000, guid: 60434a2452164c8094bcee9663ef04c4, type: 3}
   matchesPowerUp: {fileID: 1004}
   resetPowerUp: {fileID: 1005}
   reshufflePowerUp: {fileID: 1006}

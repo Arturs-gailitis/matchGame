@@ -19,7 +19,6 @@ public sealed class TableObjectManager : MonoBehaviour
     [SerializeField] private TextAsset carSpriteConfig;
     [SerializeField] private Sprite[] carSprites;
     [SerializeField, Range(0.5f, 1f)] private float carScale = 0.8f;
-    [SerializeField, Range(0f, 0.2f)] private float wallConnectionOverlap;
 
     public float CarScale => carScale;
     public bool IsConfigured => table != null && carPrefab != null && wallPrefab != null && garagePrefab != null && pipeKeySprite != null && elevatorDoorSprite != null && carSpriteConfig != null;
@@ -217,8 +216,6 @@ public sealed class TableObjectManager : MonoBehaviour
                 ConfigureRect(wallObject.GetComponent<RectTransform>(), table.CellSize, table.GetCellCenter(column, row));
             }
         }
-
-        WallTextureContinuity.ApplyWallConnections(table, objectsByCell, wallConnectionOverlap);
     }
 
     private CarInteraction CreateAndRegisterCar(LevelCarData carData, Sprite sprite, Dictionary<Vector2Int, TableObject> objectsByCell, Dictionary<CarInteraction, Vector2Int> originalCellsByCar, Action<CarInteraction> removalHandler)

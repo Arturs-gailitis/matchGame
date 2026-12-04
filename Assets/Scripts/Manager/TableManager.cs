@@ -176,6 +176,11 @@ public sealed class TableManager : MonoBehaviour
 
         nextRuntimeCarId = tableObjectManager.CreateLevelObjects(level, this, grid.ObjectsByCell, grid.OriginalCellsByCar, pipeObstacles, elevatorObstacles, HandleCarRemoval);
 
+        if (table.TryGetComponent(out WallSurface wallSurface))
+        {
+            wallSurface.Show(table, grid.ObjectsByCell);
+        }
+
         RefreshCarStates();
     }
 
@@ -282,6 +287,11 @@ public sealed class TableManager : MonoBehaviour
 
     private void ClearGrid()
     {
+        if (table != null && table.TryGetComponent(out WallSurface wallSurface))
+        {
+            wallSurface.Clear();
+        }
+
         DisposeObstacles(pipeObstacles, obstacle => obstacle.Dispose());
         DisposeObstacles(elevatorObstacles, obstacle => obstacle.Dispose());
 
