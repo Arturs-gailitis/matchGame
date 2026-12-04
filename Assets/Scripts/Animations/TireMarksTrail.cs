@@ -179,9 +179,10 @@ public sealed class TireMarksTrail
 
         Vector3 startNormal = new Vector3(-start.Direction.y, start.Direction.x);
         Vector3 endNormal = new Vector3(-end.Direction.y, end.Direction.x);
+        float straightOverlap = Vector3.Dot(start.Direction, end.Direction) > 0.999f ? PointSpacing : 0f;
         
-        DrawWheel(mark.GetChild(0) as RectTransform, start.Position + startNormal * wheelOffset, end.Position + endNormal * wheelOffset);
-        DrawWheel(mark.GetChild(1) as RectTransform, start.Position - startNormal * wheelOffset, end.Position - endNormal * wheelOffset);
+        DrawWheel(mark.GetChild(0) as RectTransform, start.Position + startNormal * wheelOffset, end.Position + endNormal * wheelOffset, straightOverlap);
+        DrawWheel(mark.GetChild(1) as RectTransform, start.Position - startNormal * wheelOffset, end.Position - endNormal * wheelOffset, straightOverlap);
 
         CanvasGroup group = mark.gameObject.AddComponent<CanvasGroup>();
 
@@ -197,7 +198,7 @@ public sealed class TireMarksTrail
             });
     }
 
-    private void DrawWheel(RectTransform wheel, Vector3 start, Vector3 end)
+    private void DrawWheel(RectTransform wheel, Vector3 start, Vector3 end, float overlap)
     {
         Vector3 delta = end - start;
 
@@ -205,7 +206,7 @@ public sealed class TireMarksTrail
         wheel.anchorMax = new Vector2(0.5f, 0.5f);
         wheel.pivot = new Vector2(0.5f, 0.5f);
 
-        wheel.sizeDelta = new Vector2(wheel.rect.width, delta.magnitude / Mathf.Abs(canvasRect.lossyScale.y) + 0.5f);
+        wheel.sizeDelta = new Vector2(wheel.rect.width, (delta.magnitude + overlap) / Mathf.Abs(canvasRect.lossyScale.y) + 0.5f);
         
         wheel.position = (start + end) * 0.5f;
         
