@@ -8,7 +8,7 @@
       "x": 0,
       "y": 0,
       "type": 3,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 2,
@@ -36,7 +36,7 @@
       "x": 4,
       "y": 0,
       "type": 2,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 6,
@@ -57,14 +57,14 @@
       "x": 0,
       "y": 1,
       "type": 1,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 9,
       "x": 1,
       "y": 1,
       "type": 3,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 10,
@@ -85,14 +85,14 @@
       "x": 4,
       "y": 1,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 13,
       "x": 5,
       "y": 1,
       "type": 2,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 14,
@@ -120,7 +120,7 @@
       "x": 5,
       "y": 2,
       "type": 4,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 19,
@@ -133,15 +133,15 @@
       "id": 20,
       "x": 0,
       "y": 3,
-      "type": 4,
-      "mystery": true
+      "type": 2,
+      "mystery": false
     },
     {
       "id": 21,
       "x": 2,
       "y": 3,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 22,
@@ -155,14 +155,14 @@
       "x": 4,
       "y": 3,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 24,
       "x": 0,
       "y": 4,
       "type": 1,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 25,
@@ -182,7 +182,7 @@
       "id": 27,
       "x": 4,
       "y": 4,
-      "type": 4,
+      "type": 3,
       "mystery": false
     },
     {
@@ -218,7 +218,7 @@
       "x": 3,
       "y": 5,
       "type": 2,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 33,
@@ -232,7 +232,7 @@
       "x": 6,
       "y": 5,
       "type": 4,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 35,
@@ -246,21 +246,21 @@
       "x": 1,
       "y": 6,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 37,
       "x": 2,
       "y": 6,
       "type": 1,
-      "mystery": false
+      "mystery": true
     },
     {
       "id": 38,
       "x": 3,
       "y": 6,
       "type": 4,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 39,
@@ -274,21 +274,21 @@
       "x": 5,
       "y": 6,
       "type": 1,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 41,
       "x": 6,
       "y": 6,
-      "type": 2,
-      "mystery": true
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 42,
       "x": 0,
       "y": 7,
       "type": 1,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 43,
@@ -322,155 +322,84 @@
       "id": 47,
       "x": 5,
       "y": 7,
-      "type": 2,
-      "mystery": true
+      "type": 3,
+      "mystery": false
     },
     {
       "id": 48,
       "x": 6,
       "y": 7,
       "type": 4,
-      "mystery": false
-    }
-  ],
-  "garages": [
-    {
-      "position": {
-        "x": 0,
-        "y": 2
-      },
-      "cars": [
-        1,
-        2,
-        2,
-        2
-      ]
+      "mystery": true
     },
     {
-      "position": {
-        "x": 6,
-        "y": 3
-      },
-      "cars": [
-        3,
-        4,
-        3,
-        4,
-        3,
-        4
-      ]
+      "id": 49,
+      "x": 0,
+      "y": 2,
+      "type": 1,
+      "mystery": false
+    },
+    {
+      "id": 50,
+      "x": 5,
+      "y": 3,
+      "type": 1,
+      "mystery": true
     }
   ],
-  "pipes": [
+  "garages": [],
+  "pipes": [],
+  "elevators": [
     {
-      "color": "#3D8496",
-      "blockedPositions": [
-        {
-          "x": 1,
-          "y": 6
-        },
+      "positions": [
         {
           "x": 2,
-          "y": 6
+          "y": 1
         },
         {
           "x": 3,
-          "y": 6
-        }
-      ],
-      "keyPosition": {
-        "x": 0,
-        "y": 3
-      }
-    },
-    {
-      "color": "#D95D5D",
-      "blockedPositions": [
+          "y": 1
+        },
         {
           "x": 2,
           "y": 2
         },
         {
-          "x": 2,
-          "y": 3
-        },
-        {
-          "x": 2,
-          "y": 4
-        },
-        {
-          "x": 2,
-          "y": 5
-        }
-      ],
-      "keyPosition": {
-        "x": 2,
-        "y": 0
-      }
-    },
-    {
-      "color": "#58A65C",
-      "blockedPositions": [
-        {
           "x": 3,
-          "y": 1
-        },
-        {
-          "x": 4,
-          "y": 1
-        },
-        {
-          "x": 5,
-          "y": 1
-        }
-      ],
-      "keyPosition": {
-        "x": 6,
-        "y": 2
-      }
-    },
-    {
-      "color": "#9A6AD6",
-      "blockedPositions": [
-        {
-          "x": 6,
-          "y": 4
-        },
-        {
-          "x": 6,
-          "y": 5
-        },
-        {
-          "x": 6,
-          "y": 6
-        }
-      ],
-      "keyPosition": {
-        "x": 0,
-        "y": 5
-      }
-    }
-  ],
-  "elevators": [
-    {
-      "positions": [
-        { 
-          "x": 0, 
-          "y": 7 
-        },
-        { 
-          "x": 1, 
-          "y": 7 
-        },
-        { 
-          "x": 2, 
-          "y": 7 
+          "y": 2
         }
       ],
       "cars": [
-        2, 
-        3, 
+        1,
+        2,
+        3,
         4
+      ]
+    },
+    {
+      "positions": [
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 7
+        }
+      ],
+      "cars": [
+        4,
+        1,
+        2,
+        3
       ]
     }
   ]

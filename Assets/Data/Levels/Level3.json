@@ -64,7 +64,7 @@
       "x": 2,
       "y": 1,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 10,
@@ -92,7 +92,7 @@
       "x": 0,
       "y": 2,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 14,
@@ -127,7 +127,7 @@
       "x": 1,
       "y": 3,
       "type": 4,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 19,
@@ -211,7 +211,7 @@
       "x": 2,
       "y": 5,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 31,
@@ -253,7 +253,7 @@
       "x": 1,
       "y": 6,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 37,
@@ -274,14 +274,14 @@
       "x": 4,
       "y": 6,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 40,
       "x": 5,
       "y": 6,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 41,
@@ -295,13 +295,13 @@
       "x": 0,
       "y": 7,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 43,
       "x": 1,
       "y": 7,
-      "type": 1,
+      "type": 3,
       "mystery": false
     },
     {
@@ -329,113 +329,50 @@
       "id": 47,
       "x": 5,
       "y": 7,
-      "type": 4,
+      "type": 3,
       "mystery": false
     },
     {
       "id": 48,
       "x": 6,
       "y": 7,
-      "type": 2,
-      "mystery": true
+      "type": 3,
+      "mystery": false
+    },
+    {
+      "id": 49,
+      "x": 3,
+      "y": 0,
+      "type": 4,
+      "mystery": false
     }
   ],
   "garages": [
     {
       "position": {
         "x": 4,
-        "y": 4
+        "y": 2
       },
       "cars": [
         1,
-        4,
-        1,
-        4,
-        1,
+        2,
+        3,
         4
       ]
-    }
-  ],
-  "pipes": [
-    {
-      "color": "#3D8496",
-      "blockedPositions": [
-        {
-          "x": 1,
-          "y": 6
-        },
-        {
-          "x": 2,
-          "y": 6
-        },
-        {
-          "x": 3,
-          "y": 6
-        }
-      ],
-      "keyPosition": {
-        "x": 6,
-        "y": 2
-      }
     },
     {
-      "color": "#D95D5D",
-      "blockedPositions": [
-        {
-          "x": 0,
-          "y": 2
-        },
-        {
-          "x": 0,
-          "y": 3
-        },
-        {
-          "x": 0,
-          "y": 4
-        }
-      ],
-      "keyPosition": {
-        "x": 0,
-        "y": 5
-      }
-    }
-  ],
-  "elevators": [
-    {
-      "positions": [
-        { 
-          "x": 4, 
-          "y": 0 
-        },
-        { 
-          "x": 5, 
-          "y": 0 
-        },
-        { 
-          "x": 6, 
-          "y": 0 
-        },
-        { 
-          "x": 4, 
-          "y": 1 
-        },
-        { 
-          "x": 5, 
-          "y": 1 
-        },
-        { 
-          "x": 6, 
-          "y": 1 
-        }
-      ],
+      "position": {
+        "x": 5,
+        "y": 2
+      },
       "cars": [
-        1, 
-        2, 
-        3, 
-        4, 
-        3, 
+        1,
+        2,
+        3,
         4
       ]
     }
-  ]
+  ],
+  "pipes": [],
+  "elevators": []
 }

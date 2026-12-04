@@ -85,7 +85,7 @@
       "x": 6,
       "y": 1,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 13,
@@ -99,7 +99,7 @@
       "x": 1,
       "y": 2,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 15,
@@ -113,7 +113,7 @@
       "x": 6,
       "y": 2,
       "type": 4,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 17,
@@ -162,7 +162,7 @@
       "x": 0,
       "y": 4,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 24,
@@ -204,7 +204,7 @@
       "x": 3,
       "y": 5,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 30,
@@ -281,7 +281,7 @@
       "x": 1,
       "y": 7,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 41,
@@ -301,8 +301,8 @@
       "id": 43,
       "x": 4,
       "y": 7,
-      "type": 2,
-      "mystery": true
+      "type": 4,
+      "mystery": false
     },
     {
       "id": 44,
@@ -315,82 +315,11 @@
       "id": 45,
       "x": 6,
       "y": 7,
-      "type": 3,
+      "type": 4,
       "mystery": false
     }
   ],
-  "garages": [
-    {
-      "position": {
-        "x": 1,
-        "y": 1
-      },
-      "cars": [
-        1,
-        2,
-        1,
-        3,
-        1
-      ]
-    }
-  ],
-  "pipes": [
-    {
-      "color": "#3D8496",
-      "blockedPositions": [
-        {
-          "x": 0,
-          "y": 1
-        },
-        {
-          "x": 0,
-          "y": 2
-        },
-        {
-          "x": 0,
-          "y": 3
-        },
-        {
-          "x": 0,
-          "y": 4
-        },
-        {
-          "x": 0,
-          "y": 5
-        }
-      ],
-      "keyPosition": {
-        "x": 3,
-        "y": 1
-      }
-    }
-  ],
-  "elevators": [
-    {
-      "positions": [
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 4,
-          "y": 1
-        },
-        {
-          "x": 5,
-          "y": 1
-        }
-      ],
-      "cars": [
-        2,
-        4,
-        3,
-        4
-      ]
-    }
-  ]
+  "garages": [],
+  "pipes": [],
+  "elevators": []
 }

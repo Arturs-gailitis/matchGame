@@ -43,7 +43,7 @@
       "x": 0,
       "y": 1,
       "type": 1,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 7,
@@ -113,7 +113,7 @@
       "x": 2,
       "y": 3,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 18,
@@ -127,21 +127,21 @@
       "x": 6,
       "y": 3,
       "type": 1,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 20,
       "x": 0,
       "y": 4,
       "type": 4,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 21,
       "x": 1,
       "y": 4,
-      "type": 1,
-      "mystery": true
+      "type": 3,
+      "mystery": false
     },
     {
       "id": 22,
@@ -176,7 +176,7 @@
       "x": 6,
       "y": 4,
       "type": 2,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 27,
@@ -218,7 +218,7 @@
       "x": 1,
       "y": 6,
       "type": 3,
-      "mystery": true
+      "mystery": false
     },
     {
       "id": 33,
@@ -280,7 +280,7 @@
       "id": 41,
       "x": 5,
       "y": 7,
-      "type": 2,
+      "type": 4,
       "mystery": false
     },
     {
@@ -289,81 +289,59 @@
       "y": 7,
       "type": 4,
       "mystery": false
-    }
-  ],
-  "garages": [
+    },
     {
-      "position": {
-        "x": 2,
-        "y": 2
-      },
-      "cars": [
-        1,
-        2,
-        2,
-        2
-      ]
+      "id": 43,
+      "x": 2,
+      "y": 2,
+      "type": 1,
+      "mystery": false
     }
   ],
+  "garages": [],
   "pipes": [
     {
       "color": "#3D8496",
       "blockedPositions": [
-        {
-          "x": 1,
-          "y": 4
+        { 
+          "x": 6, 
+          "y": 1 
         },
-        {
-          "x": 2,
-          "y": 4
-        },
-        {
-          "x": 3,
-          "y": 4
+        { 
+          "x": 6, 
+          "y": 0 
         }
       ],
-      "keyPosition": {
-        "x": 6,
-        "y": 5
+      "keyPosition": { 
+        "x": 1, 
+        "y": 3 
+      }
+    },
+    {
+      "color": "#D95D5D",
+      "blockedPositions": [
+        { 
+          "x": 4, 
+          "y": 4 
+        },
+        { 
+          "x": 4, 
+          "y": 5 
+        },
+        { 
+          "x": 4, 
+          "y": 6 
+        },
+        { 
+          "x": 4, 
+          "y": 7 
+        }
+      ],
+      "keyPosition": { 
+        "x": 6, 
+        "y": 5 
       }
     }
   ],
-  "elevators": [
-    {
-      "positions": [
-        { 
-          "x": 2, 
-          "y": 0 
-        },
-        { 
-          "x": 3, 
-          "y": 0 
-        },
-        { 
-          "x": 4, 
-          "y": 0 
-        },
-        { 
-          "x": 2, 
-          "y": 1 
-        },
-        { 
-          "x": 3, 
-          "y": 1 
-        },
-        { 
-          "x": 4, 
-          "y": 1 
-        }
-      ],
-      "cars": [
-        1, 
-        2, 
-        3, 
-        4, 
-        1, 
-        2
-      ]
-    }
-  ]
+  "elevators": []
 }
