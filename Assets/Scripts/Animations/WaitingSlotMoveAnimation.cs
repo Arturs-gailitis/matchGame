@@ -9,8 +9,6 @@ public static class WaitingSlotMoveAnimation
 {
     private const float MinimumSegmentDuration = 0.07f;
     private const float CarHeightsPerSecond = 12f;
-    private const float TurnPauseDuration = 0.1f;
-    private const float TurnDuration = 0.12f;
     private const float CompactMinimumDuration = 0.15f;
     private const float CompactMaximumDuration = 0.3f;
     private const float CompactCarHeightsPerSecond = 10f;
@@ -38,7 +36,7 @@ public static class WaitingSlotMoveAnimation
         await completionSource.Task;
     }
 
-    public static async UniTask PlayAsync(RectTransform carRect, RectTransform visualRect, RectTransform slotRect, RectTransform tableRect)
+    public static async UniTask PlayAsync(RectTransform carRect, RectTransform visualRect, RectTransform slotRect, RectTransform tableRect, RectTransform tireMarksPrefab)
     {
         if (carRect == null || visualRect == null || slotRect == null || tableRect == null)
         {
@@ -98,6 +96,9 @@ public static class WaitingSlotMoveAnimation
         visualRect.localScale = Vector3.one;
         visualRect.position = startPosition;
 
+        Vector3[] trailWaypoints = { startPosition, entryPosition, alignmentPosition, targetPosition };
+        TireMarksTrail tireMarks = new TireMarksTrail(tireMarksPrefab, canvasRect, tableRect, visualRect, trailWaypoints, visualWidth);
+
         Sequence sequence = DOTween.Sequence();
         float facingAngle = visualRect.eulerAngles.z;
 
@@ -106,7 +107,15 @@ public static class WaitingSlotMoveAnimation
         AppendDirectedMove(sequence, carRect, visualRect, alignmentPosition, targetPosition, carHeight, ref facingAngle);
 
         var completionSource = new UniTaskCompletionSource();
-        _ = sequence.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy).OnComplete(() => completionSource.TrySetResult()).OnKill(() => completionSource.TrySetResult());
+
+        _ = sequence.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy)
+            .OnUpdate(() => tireMarks?.Sample(carRect.position))
+            .OnComplete(() =>
+            {
+                tireMarks?.Sample(carRect.position);
+                completionSource.TrySetResult();
+            })
+            .OnKill(() => completionSource.TrySetResult());
 
         try
         {
@@ -138,6 +147,7 @@ public static class WaitingSlotMoveAnimation
         }
 
         Vector3 targetPosition = slotRect.TransformPoint(slotRect.rect.center);
+        
         float carHeight = Mathf.Max(1f, carRect.rect.height * carRect.lossyScale.y);
         float distance = Vector3.Distance(carRect.position, targetPosition);
         float duration = Mathf.Clamp(distance / (carHeight * CompactCarHeightsPerSecond), CompactMinimumDuration, CompactMaximumDuration);
@@ -182,8 +192,7 @@ public static class WaitingSlotMoveAnimation
 
         if (Mathf.Abs(Mathf.DeltaAngle(facingAngle, targetAngle)) > 0.1f)
         {
-            _ = sequence.AppendInterval(TurnPauseDuration);
-            _ = sequence.Append(visualRect.DORotate(new Vector3(0f, 0f, targetAngle), TurnDuration).SetEase(Ease.OutSine));
+            _ = sequence.AppendCallback(() => visualRect.rotation = Quaternion.Euler(0f, 0f, targetAngle));
         }
 
         float duration = AppendStraightMove(sequence, carRect, start, target, carHeight);

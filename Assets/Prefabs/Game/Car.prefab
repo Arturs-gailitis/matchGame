@@ -235,3 +235,4 @@ MonoBehaviour:
   state: 0
   button: {fileID: 2002}
   visualTransform: {fileID: 2501}
+  tireMarksPrefab: {fileID: 1001, guid: 3d9b40a6e9584f32a83bc9f0c1e71d52, type: 3}

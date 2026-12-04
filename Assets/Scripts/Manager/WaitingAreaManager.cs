@@ -207,7 +207,7 @@ public sealed class WaitingAreaManager : MonoBehaviour
 
             try
             {
-                await WaitingSlotMoveAnimation.PlayAsync(carRect, carInteraction.VisualTransform, slotRect, tableRect);
+                await WaitingSlotMoveAnimation.PlayAsync(carRect, carInteraction.VisualTransform, slotRect, tableRect, carInteraction.TireMarksPrefab);
 
                 if (this == null || carInteraction == null || slot == null)
                 {

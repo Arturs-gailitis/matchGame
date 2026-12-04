@@ -11,8 +11,6 @@ public static class CarRemovalAnimation
 {
     private const float SecondsPerCell = 0.12f;
     private const float MinimumStepDuration = 0.07f;
-    private const float TurnPauseDuration = 0.1f;
-    private const float TurnDuration = 0.12f;
 
     private static readonly Vector2Int[] SearchDirections =
     {
@@ -64,7 +62,7 @@ public static class CarRemovalAnimation
         return false;
     }
 
-    public static async UniTask PlayAsync(RectTransform carRect, RectTransform visualRect, Table table, IReadOnlyList<Vector2Int> path)
+    public static async UniTask PlayAsync(RectTransform carRect, RectTransform visualRect, Table table, IReadOnlyList<Vector2Int> path, RectTransform tireMarksPrefab)
     {
         if (carRect == null || visualRect == null || table == null || path == null || path.Count <= 1)
         {
@@ -96,6 +94,16 @@ public static class CarRemovalAnimation
 
         visualRect.position = startPosition;
 
+        var trailWaypoints = new List<Vector3>(path.Count) { startPosition };
+
+        for (int index = 1; index < path.Count; index++)
+        {
+            Vector2 cellCenter = table.GetCellCenter(path[index].x, path[index].y);
+            trailWaypoints.Add(((RectTransform)table.transform).TransformPoint(cellCenter));
+        }
+
+        TireMarksTrail tireMarks = new TireMarksTrail(tireMarksPrefab, canvasRect, table.GetComponent<RectTransform>(), visualRect, trailWaypoints, visualWidth);
+
         float stepDuration = Mathf.Max(MinimumStepDuration, SecondsPerCell);
         Sequence sequence = DOTween.Sequence();
         float facingAngle = visualRect.eulerAngles.z;
@@ -107,8 +115,7 @@ public static class CarRemovalAnimation
 
             if (Mathf.Abs(Mathf.DeltaAngle(facingAngle, targetAngle)) > 0.1f)
             {
-                _ = sequence.AppendInterval(TurnPauseDuration);
-                _ = sequence.Append(visualRect.DORotate(new Vector3(0f, 0f, targetAngle), TurnDuration).SetEase(Ease.OutSine));
+                _ = sequence.AppendCallback(() => visualRect.rotation = Quaternion.Euler(0f, 0f, targetAngle));
             }
 
             Vector2 targetPosition = table.GetCellCenter(path[index].x, path[index].y);
@@ -120,14 +127,16 @@ public static class CarRemovalAnimation
             facingAngle = targetAngle;
         }
 
-        if (Mathf.Abs(Mathf.DeltaAngle(facingAngle, 0f)) > 0.1f)
-        {
-            _ = sequence.AppendInterval(TurnPauseDuration);
-            _ = sequence.Append(visualRect.DORotate(Vector3.zero, TurnDuration).SetEase(Ease.OutSine));
-        }
-
         var completionSource = new UniTaskCompletionSource();
-        _ = sequence.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy).OnComplete(() => completionSource.TrySetResult()).OnKill(() => completionSource.TrySetResult());
+
+        _ = sequence.SetLink(carRect.gameObject, LinkBehaviour.KillOnDestroy)
+            .OnUpdate(() => tireMarks?.Sample(carRect.position))
+            .OnComplete(() =>
+            {
+                tireMarks?.Sample(carRect.position);
+                completionSource.TrySetResult();
+            })
+            .OnKill(() => completionSource.TrySetResult());
 
         try
         {

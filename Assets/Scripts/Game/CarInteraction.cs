@@ -12,12 +12,14 @@ public sealed class CarInteraction : TableObject
     [SerializeField] private int carType = -1;
     [SerializeField] private Button button;
     [SerializeField] private RectTransform visualTransform;
+    [SerializeField] private RectTransform tireMarksPrefab;
 
     private MysteryObstacle mysteryObstacle;
 
     public CarState State => state;
     public int CarType => carType;
     public RectTransform VisualTransform => visualTransform;
+    public RectTransform TireMarksPrefab => tireMarksPrefab;
     public event Action<CarInteraction> RemovalRequested;
     public event Action<CarInteraction> WaitingSelectionRequested;
     public event Action<CarInteraction> ExtraStorageSelectionRequested;

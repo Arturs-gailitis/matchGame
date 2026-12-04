@@ -199,7 +199,7 @@ public sealed class TableManager : MonoBehaviour
 
     private async UniTask RemoveCarAfterAnimation(CarInteraction car, Vector2Int occupiedCell, IReadOnlyList<Vector2Int> path)
     {
-        await CarRemovalAnimation.PlayAsync(car.GetComponent<RectTransform>(), car.VisualTransform, table, path);
+        await CarRemovalAnimation.PlayAsync(car.GetComponent<RectTransform>(), car.VisualTransform, table, path, car.TireMarksPrefab);
 
         if (this == null || car == null)
         {
